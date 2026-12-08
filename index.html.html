@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Основы российской государственности — Настольная бродилка</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #161311;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Благородный фон академического стола */
+        .academic-bg {
+            background:
+                radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.12) 0%, rgba(15, 23, 42, 0.92) 100%),
+                repeating-linear-gradient(90deg, #1e1b18 0px, #1e1b18 40px, #181512 40px, #181512 80px);
+        }
+
+        /* 3D Кубик */
+        .dice-scene {
+            width: 56px;
+            height: 56px;
+            perspective: 360px;
+            flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .dice-scene {
+                width: 66px;
+                height: 66px;
+                perspective: 420px;
+            }
+        }
+        .dice-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dice-cube.rolling {
+            animation: diceSpin 0.4s linear infinite;
+        }
+        @keyframes diceSpin {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            50% { transform: rotateX(180deg) rotateY(220deg) rotateZ(90deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+        }
+        .dice-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #ffffff, #f1f5f9);
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: inset 0 0 8px rgba(15, 23, 42, 0.16);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 8px;
+            gap: 3px;
+        }
+        .pip {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #1e293b;
+            align-self: center;
+            justify-self: center;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        @media (min-width: 640px) {
+            .pip { width: 11px; height: 11px; }
+        }
+        .pip.red { background: #b91c1c; }
+
+        .face-1 { transform: rotateY(0deg) translateZ(28px); }
+        .face-2 { transform: rotateY(90deg) translateZ(28px); }
+        .face-3 { transform: rotateY(180deg) translateZ(28px); }
+        .face-4 { transform: rotateY(-90deg) translateZ(28px); }
+        .face-5 { transform: rotateX(90deg) translateZ(28px); }
+        .face-6 { transform: rotateX(-90deg) translateZ(28px); }
+
+        @media (min-width: 640px) {
+            .face-1 { transform: rotateY(0deg) translateZ(33px); }
+            .face-2 { transform: rotateY(90deg) translateZ(33px); }
+            .face-3 { transform: rotateY(180deg) translateZ(33px); }
+            .face-4 { transform: rotateY(-90deg) translateZ(33px); }
+            .face-5 { transform: rotateX(90deg) translateZ(33px); }
+            .face-6 { transform: rotateX(-90deg) translateZ(33px); }
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes tilePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .active-tile-glow {
+            box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px rgba(245, 158, 11, 0.45) !important;
+            z-index: 15 !important;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.06); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(180, 130, 70, 0.55); border-radius: 6px; }
+    </style>
+</head>
+<body class="academic-bg flex flex-col min-h-[100dvh] pb-[104px] lg:pb-4">
+
+    <!-- ==================== ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ ==================== -->
+    <header class="w-full bg-slate-950/95 backdrop-blur-md border-b border-amber-500/35 text-amber-50 px-3 sm:px-5 py-2.5 z-20 shadow-xl sticky top-0">
+        <!-- Полоса триколора сверху -->
+        <div class="fixed top-0 left-0 right-0 h-1 flex z-50">
+            <div class="flex-1 bg-white"></div>
+            <div class="flex-1 bg-blue-700"></div>
+            <div class="flex-1 bg-red-600"></div>
+        </div>
+
+        <div class="max-w-[1440px] mx-auto flex flex-col gap-2 pt-0.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-900 via-indigo-900 to-red-800 flex items-center justify-center text-lg sm:text-xl shadow-inner border border-amber-400/50 shrink-0">
+                        🏛️
+                    </div>
+                    <div class="truncate">
+                        <h1 class="text-xs sm:text-base font-extrabold tracking-tight text-amber-100 truncate">
+                            Основы российской государственности
+                        </h1>
+                        <p id="headerSubtitle" class="text-[10px] sm:text-xs text-amber-300/80 truncate">
+                            Настольная игра-бродилка • Pass & Play (2–3 игрока)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Кнопки управления в шапке -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" id="btnToggleSound" onclick="window.toggleSoundFallback && window.toggleSoundFallback()" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1 transition" title="Включить или выключить звук">
+                        <span id="soundIcon">🔊</span>
+                        <span class="hidden md:inline">Звук</span>
+                    </button>
+                    <button type="button" id="btnOpenTeacherHeader" onclick="window.openTeacherModalFallback && window.openTeacherModalFallback()" class="min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1 shadow transition" title="Панель преподавателя">
+                        <span>👩‍🏫</span>
+                        <span class="hidden sm:inline">Вопросы</span>
+                    </button>
+                    <button type="button" id="btnOpenHandbookHeader" onclick="window.openHandbookFallback && window.openHandbookFallback()" class="min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1 shadow transition" title="Справочник по курсу ОРГ">
+                        <span>📖</span>
+                        <span class="hidden sm:inline">Справочник</span>
+                    </button>
+                    <button type="button" id="btnNewGameHeader" onclick="window.openSetupModalFallback && window.openSetupModalFallback()" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs sm:text-sm font-bold transition">
+                        Меню
+                    </button>
+                </div>
+            </div>
+
+            <!-- Карточки активных игроков -->
+            <div id="topPlayersStrip" class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+                <!-- Заполняется из JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ ==================== -->
+    <main class="flex-1 flex flex-col lg:flex-row items-stretch justify-center p-2 sm:p-4 gap-3 sm:gap-4 max-w-[1440px] w-full mx-auto">
+
+        <!-- ИГРОВОЕ ПОЛЕ (32 КЛЕТКИ ЗМЕЙКОЙ) -->
+        <section class="flex-1 flex flex-col bg-[#faf4e8] rounded-2xl sm:rounded-3xl border-[3px] sm:border-4 border-[#9a6b3b] shadow-2xl overflow-hidden">
+            <!-- Плашка текущего раздела -->
+            <div class="bg-[#ece0c8] border-b-2 border-[#d2bc96] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-slate-700 hidden sm:inline">Текущий раздел:</span>
+                    <span id="boardCurrentEraBadge" class="px-2.5 py-0.5 rounded-full font-extrabold text-white bg-blue-800 shadow-sm text-[11px] sm:text-xs">
+                        I. Что такое Россия
+                    </span>
+                </div>
+                <div id="boardInstructionBanner" class="font-bold text-amber-950 truncate max-w-full">
+                    Нажмите на любую клетку, чтобы узнать её описание
+                </div>
+            </div>
+
+            <!-- Сетка игрового поля: 4 колонки x 8 рядов на телефонах, 8 колонок x 4 ряда на планшетах/ПК -->
+            <div class="p-2.5 sm:p-4 flex-1 flex items-center justify-center bg-[radial-gradient(#d8c5a3_1px,transparent_1px)] [background-size:20px_20px]">
+                <div id="boardGrid" class="grid grid-cols-4 md:grid-cols-8 gap-2 sm:gap-3 w-full">
+                    <!-- 32 клетки рендерятся через JS -->
+                </div>
+            </div>
+
+            <!-- Легенда типов клеток -->
+            <div class="bg-[#ece0c8] border-t-2 border-[#d2bc96] px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-5 gap-y-1 text-[10px] sm:text-xs font-bold text-slate-800">
+                <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> Факт</div>
+                <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-purple-700 inline-block"></span> ❓ Испытание</div>
+                <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> 🚀 Прорыв</div>
+                <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-red-600 inline-block"></span> ⚠️ Вызов</div>
+                <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> ⭐ Событие</div>
+            </div>
+        </section>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ (ДЕСКТОП) + НИЖНЯЯ FIXED ПАНЕЛЬ БРОСКА (МОБИЛЬНЫЕ) -->
+        <aside class="w-full lg:w-88 xl:w-96 flex flex-col gap-3 shrink-0 lg:self-start">
+
+            <!-- Панель 3D-кубика и кнопки хода -->
+            <div class="fixed bottom-0 left-0 right-0 z-30 lg:static bg-slate-950/95 lg:bg-gradient-to-b lg:from-slate-900 lg:to-slate-950 backdrop-blur-md border-t-2 lg:border-2 border-amber-500/50 lg:rounded-3xl px-3 py-2.5 sm:p-4 text-white shadow-[0_-8px_25px_rgba(0,0,0,0.5)] lg:shadow-xl shrink-0">
+                <div class="max-w-[1440px] mx-auto flex lg:flex-col items-center justify-between gap-3">
+                    <!-- Информация о текущем ходе -->
+                    <div class="flex flex-col lg:items-center min-w-0 flex-1 lg:w-full">
+                        <div class="flex items-center gap-1.5 text-[10px] sm:text-xs uppercase tracking-wider text-amber-400 font-bold">
+                            <span id="turnCounterBadge">Раунд 1</span>
+                            <span>•</span>
+                            <span id="diceResultLabel" class="truncate text-slate-300">Готов к броску</span>
+                        </div>
+                        <div id="activeTurnTitle" class="text-sm sm:text-lg font-extrabold text-amber-200 truncate mt-0.5">
+                            Ходит: Игрок 1
+                        </div>
+                    </div>
+
+                    <!-- 3D Кубик и кнопка броска -->
+                    <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                        <div id="diceClickable" onclick="window.rollDiceFallback && window.rollDiceFallback()" class="dice-scene cursor-pointer" title="Нажмите, чтобы бросить кубик">
+                            <div id="diceCube" class="dice-cube">
+                                <div class="dice-face face-1">
+                                    <div></div><div></div><div></div>
+                                    <div></div><div class="pip red"></div><div></div>
+                                    <div></div><div></div><div></div>
+                                </div>
+                                <div class="dice-face face-2">
+                                    <div class="pip"></div><div></div><div></div>
+                                    <div></div><div></div><div></div>
+                                    <div></div><div></div><div class="pip"></div>
+                                </div>
+                                <div class="dice-face face-3">
+                                    <div class="pip"></div><div></div><div></div>
+                                    <div></div><div class="pip"></div><div></div>
+                                    <div></div><div></div><div class="pip"></div>
+                                </div>
+                                <div class="dice-face face-4">
+                                    <div class="pip"></div><div></div><div class="pip"></div>
+                                    <div></div><div></div><div></div>
+                                    <div class="pip"></div><div></div><div class="pip"></div>
+                                </div>
+                                <div class="dice-face face-5">
+                                    <div class="pip"></div><div></div><div class="pip"></div>
+                                    <div></div><div class="pip"></div><div></div>
+                                    <div class="pip"></div><div></div><div class="pip"></div>
+                                </div>
+                                <div class="dice-face face-6">
+                                    <div class="pip"></div><div></div><div class="pip"></div>
+                                    <div class="pip"></div><div></div><div class="pip"></div>
+                                    <div class="pip"></div><div></div><div class="pip"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btnRollDice" onclick="window.rollDiceFallback && window.rollDiceFallback()" class="min-h-[52px] sm:min-h-[56px] px-4 sm:px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 active:scale-95 disabled:opacity-45 disabled:pointer-events-none text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition flex items-center justify-center gap-2">
+                            <span class="text-lg">🎲</span>
+                            <span>Бросить кубик</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Стабильный контейнер летописи: фиксированная максимальная высота без влияния на поле -->
+            <div class="bg-slate-900/95 rounded-2xl sm:rounded-3xl border border-slate-700/80 p-3 sm:p-4 text-slate-200 shadow-xl shrink-0 min-h-0 overflow-hidden h-[120px] lg:h-[156px] flex flex-col">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2 flex items-center justify-between shrink-0">
+                    <span class="flex items-center gap-1.5"><span>📜</span><span>Летопись партии</span></span>
+                    <span class="text-[11px] text-slate-400 font-normal">Ход игры</span>
+                </div>
+                <div id="gameLog" class="space-y-1.5 overflow-y-auto overscroll-contain text-xs pr-1 flex-1 min-h-0">
+                    <div class="text-slate-400 italic">Выберите участников в стартовом меню и начните путь по курсу ОРГ!</div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ==================== 1. СТАРТОВОЕ МЕНЮ НАСТРОЙКИ 2–3 ИГРОКОВ ==================== -->
+    <div id="setupModal" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-[#fcf7ed] rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl border-4 border-[#9a6b3b] animate-modal my-auto max-h-[95dvh] overflow-y-auto">
+            <!-- Шапка стартового окна -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-900 via-indigo-900 to-red-800 flex items-center justify-center text-2xl sm:text-3xl text-white shadow-lg border border-amber-400/50 shrink-0">
+                        🏛️
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-950 bg-amber-200 px-2.5 py-0.5 rounded-full">
+                            Настольная бродилка • Pass & Play
+                        </span>
+                        <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1 leading-tight">
+                            Основы российской государственности
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- Кнопки преподавателя и справочника прямо в стартовом меню -->
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button type="button" id="btnOpenTeacherSetup" onclick="window.openTeacherModalFallback && window.openTeacherModalFallback()" class="flex-1 sm:flex-initial min-h-[48px] px-3.5 py-2 rounded-2xl bg-indigo-700 hover:bg-indigo-600 active:scale-95 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition">
+                        <span>👩‍🏫</span>
+                        <span>Вопросы преподавателя</span>
+                    </button>
+                    <button type="button" id="btnOpenHandbookSetup" onclick="window.openHandbookFallback && window.openHandbookFallback()" class="flex-1 sm:flex-initial min-h-[48px] px-3.5 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition">
+                        <span>📖</span>
+                        <span>Справочник ОРГ</span>
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed mb-4">
+                Локальная игра за одним экраном без ИИ-ботов. Пройдите <strong>32 клетки</strong> по 5 разделам курса ОРГ, отвечайте на вопросы испытаний, используйте карточки событий и первым достигните финишной клетки <strong>«Суверенное будущее»</strong>!
+            </p>
+
+            <!-- Переключатель количества игроков: 2 или 3 -->
+            <div class="bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-3 sm:p-3.5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-900">Количество игроков:</div>
+                    <div class="text-[11px] text-slate-600">Выберите режим игры вдвоём или втроём</div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 bg-slate-200 p-1 rounded-xl shrink-0">
+                    <button type="button" id="btnSelect2Players" onclick="window.setPlayerCountFallback && window.setPlayerCountFallback(2)" class="min-h-[48px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
+                        👥 2 игрока
+                    </button>
+                    <button type="button" id="btnSelect3Players" onclick="window.setPlayerCountFallback && window.setPlayerCountFallback(3)" class="min-h-[48px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
+                        👥 3 игрока
+                    </button>
+                </div>
+            </div>
+
+            <!-- Карточки настройки игроков -->
+            <div id="playersSetupGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+                <!-- Заполняется из JS -->
+            </div>
+
+            <!-- Кнопка запуска игры -->
+            <button type="button" id="btnStartBoardGame" onclick="window.startGameFallback && window.startGameFallback()" class="w-full min-h-[54px] py-3.5 px-6 rounded-2xl bg-gradient-to-r from-blue-900 via-indigo-800 to-red-800 hover:from-blue-800 hover:to-red-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-xl transition flex items-center justify-center gap-2">
+                <span id="btnStartGameLabel">Начать игру (3 игрока)</span>
+                <span>🎲</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 2. ПАНЕЛЬ ПРЕПОДАВАТЕЛЯ (ВОПРОСЫ) ==================== -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-[#fcf7ed] rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border-4 border-indigo-700 animate-modal my-auto max-h-[94dvh] flex flex-col">
+            <!-- Заголовок -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-300 shrink-0 gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-10 h-10 rounded-2xl bg-indigo-700 text-white flex items-center justify-center text-xl shrink-0 shadow">👩‍🏫</span>
+                    <div class="min-w-0">
+                        <h2 class="text-base sm:text-xl font-extrabold text-slate-900 truncate">Вопросы преподавателя</h2>
+                        <p id="teacherTotalQuestionsBadge" class="text-[11px] sm:text-xs text-slate-600 font-bold">
+                            В колоде: 25 базовых + 0 авторских вопросов
+                        </p>
+                    </div>
+                </div>
+                <button type="button" id="btnCloseTeacherModal" onclick="window.closeTeacherModalFallback && window.closeTeacherModalFallback()" class="min-w-[48px] min-h-[48px] rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-95 font-extrabold text-slate-800 flex items-center justify-center shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Прокручиваемое содержимое -->
+            <div class="overflow-y-auto pr-1 mt-3 space-y-4 flex-1">
+                <div id="teacherNotification" class="hidden p-3 rounded-2xl text-xs sm:text-sm font-extrabold border"></div>
+
+                <!-- Форма добавления вопроса -->
+                <form id="teacherQuestionForm" class="bg-white p-4 rounded-2xl border-2 border-indigo-200 shadow-sm space-y-3">
+                    <div class="text-xs sm:text-sm font-extrabold text-indigo-900 uppercase tracking-wider">
+                        ➕ Добавить новый вопрос в игровую колоду
+                    </div>
+
+                    <div>
+                        <label for="teacherEraSelect" class="block text-xs font-extrabold text-slate-700 mb-1">Раздел курса ОРГ:</label>
+                        <select id="teacherEraSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-600">
+                            <option value="0">Раздел I. Что такое Россия</option>
+                            <option value="1">Раздел II. Российское государство-цивилизация</option>
+                            <option value="2">Раздел III. Российское мировоззрение и ценности</option>
+                            <option value="3">Раздел IV. Политическое устройство России</option>
+                            <option value="4">Раздел V. Вызовы будущего и развитие страны</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="teacherQuestionText" class="block text-xs font-extrabold text-slate-700 mb-1">Текст вопроса:</label>
+                        <textarea id="teacherQuestionText" rows="2" placeholder="Введите формулировку вопроса..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-600"></textarea>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-extrabold text-slate-700">Варианты ответа (отметьте правильный):</span>
+                            <span class="text-[11px] font-bold text-emerald-700">● Правильный</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="radio" name="teacherCorrectOpt" value="0" checked class="w-5 h-5 accent-emerald-600 cursor-pointer shrink-0">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-extrabold text-xs flex items-center justify-center shrink-0">А</span>
+                                <input type="text" id="teacherOpt0" placeholder="Вариант ответа А" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-600">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="radio" name="teacherCorrectOpt" value="1" class="w-5 h-5 accent-emerald-600 cursor-pointer shrink-0">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-extrabold text-xs flex items-center justify-center shrink-0">Б</span>
+                                <input type="text" id="teacherOpt1" placeholder="Вариант ответа Б" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-600">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="radio" name="teacherCorrectOpt" value="2" class="w-5 h-5 accent-emerald-600 cursor-pointer shrink-0">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-extrabold text-xs flex items-center justify-center shrink-0">В</span>
+                                <input type="text" id="teacherOpt2" placeholder="Вариант ответа В" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-600">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="radio" name="teacherCorrectOpt" value="3" class="w-5 h-5 accent-emerald-600 cursor-pointer shrink-0">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-extrabold text-xs flex items-center justify-center shrink-0">Г</span>
+                                <input type="text" id="teacherOpt3" placeholder="Вариант ответа Г" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="teacherQuestionExp" class="block text-xs font-extrabold text-slate-700 mb-1">Пояснение после ответа:</label>
+                        <input type="text" id="teacherQuestionExp" placeholder="Комментарий, который увидят студенты после ответа (необязательно)" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-600">
+                    </div>
+
+                    <button type="submit" class="w-full min-h-[48px] py-2.5 px-5 rounded-2xl bg-indigo-700 hover:bg-indigo-600 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2">
+                        <span>💾 Сохранить вопрос в колоду</span>
+                    </button>
+                </form>
+
+                <!-- Экспорт и Импорт JSON -->
+                <div class="bg-slate-100 p-3.5 rounded-2xl border border-slate-300 space-y-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-800">Экспорт и импорт базы (JSON)</div>
+                            <div class="text-[11px] text-slate-600">Для переноса вопросов на другие телефоны и ПК</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btnExportQuestionsJson" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition flex items-center gap-1">
+                                <span>📤</span>
+                                <span>Экспорт JSON</span>
+                            </button>
+                            <label class="min-h-[44px] px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition flex items-center gap-1 cursor-pointer">
+                                <span>📥</span>
+                                <span>Импорт файла</span>
+                                <input type="file" id="inputImportQuestionsJson" accept=".json,application/json" class="hidden">
+                            </label>
+                            <button type="button" id="btnTogglePasteJson" class="min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs transition">
+                                📋 Вставить текст JSON
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Поле для вставки текста JSON -->
+                    <div id="pasteJsonBox" class="hidden pt-2 border-t border-slate-300 space-y-2">
+                        <textarea id="pasteJsonTextarea" rows="3" placeholder='Вставьте JSON-массив вопросов, например: [{"era":0,"q":"...","options":["А","Б","В","Г"],"correct":0,"exp":"..."}]' class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono text-slate-900"></textarea>
+                        <button type="button" id="btnApplyPasteJson" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs transition">
+                            Загрузить из текста
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Список добавленных вопросов -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-900">
+                            📋 Добавленные вопросы (<span id="customQuestionsCountLabel">0</span>)
+                        </span>
+                        <button type="button" id="btnResetAllCustomQuestions" class="hidden min-h-[38px] px-3 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold text-xs transition">
+                            🗑️ Сбросить все
+                        </button>
+                    </div>
+                    <div id="customQuestionsList" class="space-y-2.5 text-xs">
+                        <!-- Список генерируется из JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. СПРАВОЧНИК ПО КУРСУ ОРГ ==================== -->
+    <div id="handbookModal" class="hidden fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-[#fcf7ed] rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border-4 border-[#9a6b3b] animate-modal max-h-[90dvh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-300 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📖</span>
+                    <h2 class="text-base sm:text-xl font-extrabold text-slate-900">Справочник по курсу ОРГ</h2>
+                </div>
+                <button type="button" id="btnCloseHandbook" onclick="window.closeHandbookFallback && window.closeHandbookFallback()" class="min-w-[48px] min-h-[48px] rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-95 font-extrabold text-slate-800 flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Вкладки 5 разделов -->
+            <div id="handbookTabs" class="flex gap-1.5 overflow-x-auto py-2.5 border-b border-slate-200 shrink-0">
+                <!-- Генерируются в JS -->
+            </div>
+
+            <div id="handbookBody" class="mt-3 overflow-y-auto space-y-3 pr-1 text-sm text-slate-700 flex-1">
+                <!-- Содержимое раздела -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. КАРТОЧКА СОБЫТИЯ / ФАКТА / ВЫЗОВА ==================== -->
+    <div id="eventCardModal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-[#fcf7ed] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-4 border-amber-500 animate-modal text-center">
+            <span id="eventCardBadge" class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3 bg-blue-800 text-white">
+                Раздел I
+            </span>
+            <div id="eventCardIcon" class="text-4xl sm:text-5xl mb-2">🗺️</div>
+            <h3 id="eventCardTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-2">Заголовок клетки</h3>
+            <p id="eventCardDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3.5">Описание события.</p>
+            <div id="eventCardEffect" class="text-xs sm:text-sm font-extrabold px-3.5 py-2.5 rounded-xl mb-4 bg-amber-100 text-amber-950">
+                Эффект клетки
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <!-- Кнопка защиты от отката (появляется только на красных клетках Вызова) -->
+                <button type="button" id="btnChallengeDefend" class="hidden w-full min-h-[50px] py-3 px-5 rounded-2xl bg-indigo-700 hover:bg-indigo-600 active:scale-98 text-white font-extrabold text-sm sm:text-base shadow-md transition">
+                    🛡️ Отыграться: ответить на вопрос
+                </button>
+                <!-- Кнопки выбора на жёлтой клетке события -->
+                <button type="button" id="btnEventBonusChoice" class="hidden w-full min-h-[50px] py-3 px-5 rounded-2xl bg-purple-700 hover:bg-purple-600 active:scale-98 text-white font-extrabold text-sm sm:text-base shadow-md transition">
+                    ❓ Ответить на вопрос (+3 очка)
+                </button>
+                <button type="button" id="btnEventCardOk" class="w-full min-h-[50px] py-3 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-98 text-white font-extrabold text-sm sm:text-base shadow-md transition">
+                    Продолжить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. КАРТОЧКА ВОПРОСА-ИСПЫТАНИЯ ==================== -->
+    <div id="questionModal" class="hidden fixed inset-0 z-40 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-7 shadow-2xl border-4 border-purple-700 animate-modal my-auto max-h-[93dvh] overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 mb-3.5">
+                <span id="qModalEraTag" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-purple-900 bg-purple-100 px-2.5 py-1 rounded-full">
+                    Раздел I: Что такое Россия
+                </span>
+                <span id="qModalPlayerTag" class="text-xs font-extrabold text-slate-900 bg-amber-100 px-2.5 py-1 rounded-full">
+                    Отвечает: Игрок 1
+                </span>
+            </div>
+
+            <h3 id="qModalText" class="text-base sm:text-lg font-extrabold text-slate-900 mb-3.5 leading-snug">
+                Текст вопроса по курсу ОРГ?
+            </h3>
+
+            <div id="qModalOptions" class="space-y-2.5">
+                <!-- Варианты ответа генерируются из JS -->
+            </div>
+
+            <div id="qModalFeedback" class="hidden mt-3.5 p-3.5 rounded-2xl border text-xs sm:text-sm leading-relaxed">
+                <div id="qModalFeedbackTitle" class="font-extrabold mb-1">Результат</div>
+                <div id="qModalFeedbackExp">Пояснение к ответу.</div>
+            </div>
+
+            <div class="mt-4">
+                <button type="button" id="btnCloseQuestion" class="hidden w-full min-h-[50px] px-6 py-3 rounded-2xl bg-purple-700 hover:bg-purple-600 active:scale-98 text-white font-extrabold text-sm sm:text-base shadow-md transition">
+                    Принять результат →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. ФИНАЛЬНЫЙ ЭКРАН ПОБЕДЫ И РАЗБОРА ОШИБОК ==================== -->
+    <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-[#fcf7ed] rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border-4 border-amber-500 animate-modal my-auto max-h-[94dvh] flex flex-col">
+            <div class="text-center shrink-0">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-3xl sm:text-4xl shadow-lg mb-2">
+                    🏆
+                </div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-950 bg-amber-200 px-3 py-0.5 rounded-full">
+                    Курс пройден!
+                </span>
+                <h2 id="victoryWinnerTitle" class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">
+                    Победитель: Игрок 1!
+                </h2>
+                <p id="victorySubtitle" class="text-slate-600 text-xs sm:text-sm mt-1">
+                    Итоги партии и подиум участников
+                </p>
+            </div>
+
+            <!-- Подиум участников -->
+            <div id="victoryPodiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-4 shrink-0">
+                <!-- Генерируется из JS -->
+            </div>
+
+            <!-- Разбор ошибок -->
+            <div id="mistakesReviewSection" class="hidden flex-1 overflow-y-auto bg-white rounded-2xl border border-slate-200 p-3.5 mb-4 min-h-[110px]">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700 mb-2 flex items-center gap-1.5">
+                    <span>📝</span>
+                    <span>Разбор допущенных ошибок в партии:</span>
+                </div>
+                <div id="mistakesList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                <button type="button" id="btnPlayAgain" class="flex-1 min-h-[50px] py-3 px-5 rounded-2xl bg-gradient-to-r from-blue-900 to-indigo-800 hover:from-blue-800 hover:to-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
+                    🔄 Сыграть снова
+                </button>
+                <button type="button" id="btnBackToSetup" class="min-h-[50px] py-3 px-5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm sm:text-base transition">
+                    ⚙️ В стартовое меню
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    /**
+     * ============================================================================
+     * 1. ЗВУКОВОЙ СИНТЕЗАТОР НА WEB AUDIO API (БЕЗ ВНЕШНИХ ФАЙЛОВ)
+     * ============================================================================
+     */
+    class SoundEffects {
+        constructor() {
+            this.enabled = true;
+            this.ctx = null;
+        }
+        init() {
+            try {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === "suspended") {
+                    this.ctx.resume();
+                }
+            } catch (e) {
+                // Игнорируем ограничения автовоспроизведения звука
+            }
+        }
+        tone(freq, type, duration, delay = 0, vol = 0.08) {
+            if (!this.enabled) return;
+            this.init();
+            if (!this.ctx) return;
+            try {
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        }
+        click() { this.tone(520, "sine", 0.06, 0, 0.05); }
+        dice() {
+            for (let i = 0; i < 5; i++) {
+                this.tone(240 + Math.random() * 240, "triangle", 0.05, i * 0.07, 0.07);
+            }
+        }
+        step() { this.tone(440, "sine", 0.07, 0, 0.06); }
+        good() {
+            this.tone(523.25, "triangle", 0.14, 0, 0.09);
+            this.tone(659.25, "triangle", 0.14, 0.09, 0.09);
+            this.tone(783.99, "triangle", 0.22, 0.18, 0.09);
+        }
+        bad() {
+            this.tone(310, "sawtooth", 0.18, 0, 0.07);
+            this.tone(220, "sawtooth", 0.26, 0.14, 0.07);
+        }
+        win() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((n, idx) => this.tone(n, "triangle", 0.25, idx * 0.12, 0.1));
+        }
+    }
+    const sfx = new SoundEffects();
+
+    /**
+     * ============================================================================
+     * 2. УЧЕБНЫЕ ДАННЫЕ ПО КУРСУ «ОСНОВЫ РОССИЙСКОЙ ГОСУДАРСТВЕННОСТИ»
+     * ============================================================================
+     */
+    const ERAS = [
+        {
+            id: 0,
+            roman: "I",
+            title: "Что такое Россия",
+            color: "#1d4ed8",
+            bgTint: "#dbeafe",
+            summary: "Россия — крупнейшее государство мира (17,1 млн км², 1/8 обитаемой суши), расположенное в Евразии и омываемое водами трёх океанов (Северного Ледовитого, Тихого и Атлантического). В стране в мире и согласии проживает более 190 народов, использующих свыше 270 языков и диалектов.",
+            terms: ["Многонациональный народ", "11 часовых поясов", "Государствообразующий народ", "Природное богатство"]
+        },
+        {
+            id: 1,
+            roman: "II",
+            title: "Российское государство-цивилизация",
+            color: "#b45309",
+            bgTint: "#fef3c7",
+            summary: "Цивилизационный подход рассматривает Россию как самобытную государственность с тысячелетней непрерывной историей (Древняя Русь, Московское царство, Российская империя, СССР, Российская Федерация). Культурный код России строится на интеграции народов без уничтожения их самобытности.",
+            terms: ["Государство-цивилизация", "Культурный код", "Единство в многообразии", "Историческая преемственность"]
+        },
+        {
+            id: 2,
+            roman: "III",
+            title: "Российское мировоззрение и ценности",
+            color: "#6d28d9",
+            bgTint: "#ede9fe",
+            summary: "Системная модель «Пентабазис» объединяет пять уровней: Человек (созидание) — Семья (традиции) — Общество (согласие) — Государство (доверие) — Страна (патриотизм). Указ Президента РФ № 809 закрепляет традиционные духовно-нравственные ценности: приоритет духовного над материальным, крепкую семью и служение Отечеству.",
+            terms: ["Пентабазис", "Указ Президента РФ № 809", "Созидание и согласие", "Традиционные ценности"]
+        },
+        {
+            id: 3,
+            roman: "IV",
+            title: "Политическое устройство России",
+            color: "#b91c1c",
+            bgTint: "#fee2e2",
+            summary: "Согласно Конституции РФ (принята 12 декабря 1993 г.), Россия — демократическое федеративное правовое государство с республиканской формой правления. Единственный источник власти — многонациональный народ. Власть разделена на законодательную (Федеральное Собрание), исполнительную (Правительство РФ) и судебную.",
+            terms: ["Конституция РФ", "Федеративное устройство", "Разделение властей", "Суверенитет народа"]
+        },
+        {
+            id: 4,
+            roman: "V",
+            title: "Вызовы будущего и развитие страны",
+            color: "#047857",
+            bgTint: "#d1fae5",
+            summary: "Стратегические приоритеты России в XXI веке — укрепление государственного, технологического, экономического и ценностного суверенитета, реализация национальных проектов и раскрытие потенциала молодёжи через социальные лифты («Россия — страна возможностей», общество «Знание»).",
+            terms: ["Технологический суверенитет", "Национальные проекты", "Россия — страна возможностей", "Образ будущего"]
+        }
+    ];
+
+    // 32 клетки игрового поля (разбиты строго по 5 разделам)
+    const BOARD_TILES = [
+        // Раздел I (Клетки 1–6)
+        { index: 0, num: 1, era: 0, type: "start", title: "Старт: Россия", icon: "🚩", text: "Начало пути по курсу «Основы российской государственности»!" },
+        { index: 1, num: 2, era: 0, type: "fact", title: "Просторы Отечества", icon: "🗺️", text: "Россия занимает 17,1 млн км² (1/8 часть обитаемой суши Земли) и охватывает 11 часовых поясов." },
+        { index: 2, num: 3, era: 0, type: "question", title: "Испытание I", icon: "❓" },
+        { index: 3, num: 4, era: 0, type: "boost", title: "Северный морской путь", icon: "🚀", steps: 2, text: "Развитие арктической магистрали! Ответьте верно на вопрос раздела, чтобы совершить рывок на +2 клетки вперёд." },
+        { index: 4, num: 5, era: 0, type: "chance", title: "Событие курса", icon: "⭐" },
+        { index: 5, num: 6, era: 0, type: "question", title: "Испытание I", icon: "❓" },
+
+        // Раздел II (Клетки 7–13)
+        { index: 6, num: 7, era: 1, type: "fact", title: "Государство-цивилизация", icon: "🏛️", text: "Россия исторически сложилась как самостоятельная цивилизация, объединяющая более 190 народов вокруг общих ценностей." },
+        { index: 7, num: 8, era: 1, type: "question", title: "Испытание II", icon: "❓" },
+        { index: 8, num: 9, era: 1, type: "challenge", title: "Смутное время", icon: "⚠️", steps: -2, text: "Испытание на прочность государственности! Откат на 2 клетки назад — но верный ответ на вопрос позволит остаться на месте." },
+        { index: 9, num: 10, era: 1, type: "question", title: "Испытание II", icon: "❓" },
+        { index: 10, num: 11, era: 1, type: "boost", title: "Собирание земель", icon: "🚀", steps: 3, text: "Укрепление единого государства! Верный ответ на вопрос продвинет вас сразу на +3 клетки вперёд." },
+        { index: 11, num: 12, era: 1, type: "chance", title: "Событие курса", icon: "⭐" },
+        { index: 12, num: 13, era: 1, type: "fact", title: "Культурный код", icon: "📜", text: "Культурный код России основан на уважении к традициям всех народов, взаимопомощи и сохранении исторической памяти." },
+
+        // Раздел III (Клетки 14–19)
+        { index: 13, num: 14, era: 2, type: "fact", title: "Модель «Пентабазис»", icon: "🧭", text: "Пентабазис связывает пять уровней: Человек — Семья — Общество — Государство — Страна." },
+        { index: 14, num: 15, era: 2, type: "question", title: "Испытание III", icon: "❓" },
+        { index: 15, num: 16, era: 2, type: "chance", title: "Событие курса", icon: "⭐" },
+        { index: 16, num: 17, era: 2, type: "question", title: "Испытание III", icon: "❓" },
+        { index: 17, num: 18, era: 2, type: "challenge", title: "Ценностный вызов", icon: "⚠️", steps: -2, text: "Попытка подмены традиционных ориентиров! Откат на 2 клетки назад или защита позиции верным ответом." },
+        { index: 18, num: 19, era: 2, type: "boost", title: "Сила традиций", icon: "🚀", steps: 2, text: "Единство семьи и общества! Ответьте верно на вопрос и продвиньтесь на +2 клетки вперёд." },
+
+        // Раздел IV (Клетки 20–26)
+        { index: 19, num: 20, era: 3, type: "fact", title: "Конституция 1993 г.", icon: "⚖️", text: "Основной Закон закрепил статус России как демократического федеративного правового государства с республиканской формой правления." },
+        { index: 20, num: 21, era: 3, type: "question", title: "Испытание IV", icon: "❓" },
+        { index: 21, num: 22, era: 3, type: "chance", title: "Событие курса", icon: "⭐" },
+        { index: 22, num: 23, era: 3, type: "question", title: "Испытание IV", icon: "❓" },
+        { index: 23, num: 24, era: 3, type: "challenge", title: "Внешнее давление", icon: "⚠️", steps: -2, text: "Проверка устойчивости политических институтов! Откат на 2 клетки или удержание позиции верным ответом." },
+        { index: 24, num: 25, era: 3, type: "fact", title: "Федерализм", icon: "🏰", text: "Федеративное устройство обеспечивает единство страны при самостоятельности субъектов РФ в рамках Конституции." },
+        { index: 25, num: 26, era: 3, type: "question", title: "Испытание IV", icon: "❓" },
+
+        // Раздел V (Клетки 27–32)
+        { index: 26, num: 27, era: 4, type: "fact", title: "Технологический суверенитет", icon: "🔬", text: "Развитие собственной науки, микроэлектроники, искусственного интеллекта и энергетики — основа независимости XXI века." },
+        { index: 27, num: 28, era: 4, type: "boost", title: "Национальные проекты", icon: "🚀", steps: 2, text: "Прорыв в науке и образовании! Ответьте верно на вопрос, чтобы совершить рывок на +2 клетки." },
+        { index: 28, num: 29, era: 4, type: "chance", title: "Событие курса", icon: "⭐" },
+        { index: 29, num: 30, era: 4, type: "question", title: "Испытание V", icon: "❓" },
+        { index: 30, num: 31, era: 4, type: "challenge", title: "Глобальная турбулентность", icon: "⚠️", steps: -2, text: "Последний рубеж перед финишем! Откат на 2 клетки назад или защита позиции верным ответом." },
+        { index: 31, num: 32, era: 4, type: "finish", title: "Финиш: Суверенное будущее", icon: "🏆", text: "Поздравляем! Вы успешно прошли весь маршрут курса «Основы российской государственности»!" }
+    ];
+
+    // Карточки событий курса (бонусный ход, щит от отката, вопрос на выбор)
+    const CHANCE_CARDS = [
+        {
+            type: "extra_roll",
+            title: "Попутный ветер открытий",
+            icon: "🎲",
+            desc: "Ваша научная инициатива получила поддержку экспертов на студенческой конференции!",
+            effectText: "+1 очко знаний и дополнительный бросок кубика!"
+        },
+        {
+            type: "shield",
+            title: "Щит исторической памяти",
+            icon: "🛡️",
+            desc: "Глубокое знание отечественной истории защищает вас от будущих испытаний.",
+            effectText: "+1 очко знаний и Щит (защитит от следующего отката назад)!"
+        },
+        {
+            type: "question_choice",
+            title: "Форум «Территория смыслов»",
+            icon: "🎙️",
+            desc: "Эксперты предлагают вам пройти блиц-викторину повышенной ценности или забрать гарантированный бонус.",
+            effectText: "Получите +1 очко сразу или ответьте на вопрос за +3 очка!"
+        },
+        {
+            type: "solidarity",
+            title: "Традиция взаимопомощи",
+            icon: "🤝",
+            desc: "Вы поделились конспектами курса ОРГ с товарищами по группе!",
+            effectText: "+2 очка знаний вам и по +1 очку остальным участникам!"
+        }
+    ];
+
+    // Базовый банк из 25 вопросов (по 5 вопросов на каждый раздел курса ОРГ)
+    const BASE_QUESTIONS_BANK = {
+        0: [
+            {
+                q: "Сколько примерно народов и этнических групп проживает на территории России?",
+                options: ["Около 60 народов", "Более 190 народов", "Ровно 89 народов", "Около 115 народов"],
+                correct: 1,
+                exp: "В Российской Федерации проживает более 190 народов, объединённых общей исторической судьбой."
+            },
+            {
+                q: "Водами скольких океанов омывается территория Российской Федерации?",
+                options: ["Двух (Атлантического и Тихого)", "Трёх (Северного Ледовитого, Тихого и Атлантического)", "Четырёх", "Одного (Северного Ледовитого)"],
+                correct: 1,
+                exp: "Россия омывается водами трёх океанов: Северного Ледовитого, Тихого и Атлантического (через моря)."
+            },
+            {
+                q: "Какой статус имеет русский язык в Российской Федерации согласно статье 68 Конституции?",
+                options: ["Язык межнационального общения без государственного статуса", "Государственный язык РФ на всей её территории", "Официальный язык только в краях и областях", "Единственный разрешённый язык в культуре"],
+                correct: 1,
+                exp: "Согласно ст. 68 Конституции РФ, государственным языком РФ на всей её территории является русский язык как язык государствообразующего народа."
+            },
+            {
+                q: "Какое озеро России является самым глубоким в мире и крупнейшим резервуаром пресной воды?",
+                options: ["Ладожское озеро", "Озеро Байкал", "Онежское озеро", "Телецкое озеро"],
+                correct: 1,
+                exp: "Озеро Байкал (глубина до 1642 м) содержит около 20% мировых запасов незамерзающей пресной воды."
+            },
+            {
+                q: "Какую долю всей обитаемой суши Земли занимает территория России (17,1 млн км²)?",
+                options: ["Около 1/8 части обитаемой суши", "Около 1/20 части суши", "Около 1/3 части суши", "Около 1/15 части суши"],
+                correct: 0,
+                exp: "Площадь России составляет 17,1 млн км² — это примерно 1/8 часть всей обитаемой суши планеты и 11 часовых поясов."
+            }
+        ],
+        1: [
+            {
+                q: "Что означает характеристика России как «государства-цивилизации»?",
+                options: ["Полную экономическую изоляцию", "Самобытную историко-культурную общность многих народов с единым ценностным ядром", "Унитарное мононациональное государство", "Временный союз независимых территорий"],
+                correct: 1,
+                exp: "Государство-цивилизация интегрирует множество этносов и культур вокруг общих духовных ориентиров, русского языка и общей судьбы."
+            },
+            {
+                q: "Какой год традиционно считается отправной точкой формирования древнерусской государственности?",
+                options: ["862 год", "988 год", "1147 год", "1380 год"],
+                correct: 0,
+                exp: "862 год — традиционная дата начала российской государственности (призвание варягов в Новгород)."
+            },
+            {
+                q: "Какая особенность отличала историческое развитие России от западных колониальных империй?",
+                options: ["Вывоз всех ресурсов из регионов без их развития", "Сохранение самобытности, языков и традиций вошедших в её состав народов", "Запрет местным элитам участвовать в управлении", "Насильственная ассимиляция"],
+                correct: 1,
+                exp: "Россия интегрировала народы в единое правовое и культурное пространство, сохраняя их идентичность, языки и веру."
+            },
+            {
+                q: "Кто возглавил Второе народное ополчение, освободившее Москву в 1612 году в эпоху Смуты?",
+                options: ["Кузьма Минин и Дмитрий Пожарский", "Александр Невский и Дмитрий Донской", "Михаил Кутузов и Пётр Багратион", "Иван Калита и Сергий Радонежский"],
+                correct: 0,
+                exp: "Земский староста Кузьма Минин и князь Дмитрий Пожарский объединили народное ополчение и положили конец Смутному времени."
+            },
+            {
+                q: "Что понимается под «культурным кодом» российской цивилизации?",
+                options: ["Свод правил дорожного движения", "Устойчивая система исторических смыслов, ценностей и символов, передающихся из поколения в поколение", "Только архитектурные памятники XIX века", "Современные цифровые алгоритмы"],
+                correct: 1,
+                exp: "Культурный код — это глубинные смыслы, традиции и ценности (соборность, справедливость, служение), обеспечивающие преемственность поколений."
+            }
+        ],
+        2: [
+            {
+                q: "Какие пять элементов образуют системную модель мировоззрения «Пентабазис»?",
+                options: ["Личность, Карьера, Капитал, Власть, Мир", "Человек, Семья, Общество, Государство, Страна", "Наука, Искусство, Спорт, Труд, Вера", "Город, Регион, Округ, Федерация, Планета"],
+                correct: 1,
+                exp: "Пентабазис включает пять взаимосвязанных уровней: Человек — Семья — Общество — Государство — Страна."
+            },
+            {
+                q: "Какая ценностная доминанта в модели «Пентабазис» соответствует уровню «Государство»?",
+                options: ["Доверие (к институтам власти и закону)", "Индивидуализм", "Потребление", "Конкуренция"],
+                correct: 0,
+                exp: "В Пентабазисе человеку соответствует созидание, семье — традиции, обществу — согласие, государству — доверие, а стране — патриотизм."
+            },
+            {
+                q: "Какой нормативный акт закрепляет перечень традиционных российских духовно-нравственных ценностей?",
+                options: ["Указ Президента РФ № 809 от 9 ноября 2022 г.", "Трудовой кодекс РФ", "Гражданский кодекс РФ", "Налоговый кодекс РФ"],
+                correct: 0,
+                exp: "Указ Президента РФ № 809 утвердил Основы государственной политики по сохранению и укреплению традиционных российских духовно-нравственных ценностей."
+            },
+            {
+                q: "Что из перечисленного относится к традиционным российским духовно-нравственным ценностям?",
+                options: ["Приоритет духовного над материальным, крепкая семья, коллективизм и взаимопомощь", "Приоритет личной выгоды над общественным благом", "Отказ от исторической преемственности", "Культ безудержного потребления"],
+                correct: 0,
+                exp: "Традиционные ценности ставят духовные идеалы, семью, справедливость, гуманизм и служение Отечеству выше сугубо материальных интересов."
+            },
+            {
+                q: "Какая ценностная доминанта в «Пентабазисе» соответствует уровню «Общество»?",
+                options: ["Согласие (общественная солидарность и взаимоуважение)", "Соперничество", "Обособленность", "Прагматизм"],
+                correct: 0,
+                exp: "На уровне «Общество» ключевой ценностью выступает общественное согласие и солидарность граждан."
+            }
+        ],
+        3: [
+            {
+                q: "Кто согласно Конституции РФ является носителем суверенитета и единственным источником власти?",
+                options: ["Президент РФ", "Многонациональный народ Российской Федерации", "Федеральное Собрание РФ", "Правительство РФ"],
+                correct: 1,
+                exp: "Статья 3 Конституции РФ гласит: носителем суверенитета и единственным источником власти в РФ является её многонациональный народ."
+            },
+            {
+                q: "Из каких двух палат состоит Федеральное Собрание — парламент Российской Федерации?",
+                options: ["Сенат и Палата представителей", "Совет Федерации и Государственная Дума", "Государственный Совет и Правительство", "Верховный Суд и Конституционный Суд"],
+                correct: 1,
+                exp: "Федеральное Собрание состоит из Совета Федерации (верхняя палата) и Государственной Думы (нижняя палата)."
+            },
+            {
+                q: "Когда была принята действующая Конституция Российской Федерации?",
+                options: ["12 июня 1990 года", "12 декабря 1993 года", "4 ноября 2005 года", "1 июля 2020 года"],
+                correct: 1,
+                exp: "Конституция РФ была принята всенародным голосованием 12 декабря 1993 года (с поправками, одобренными в 2020 году)."
+            },
+            {
+                q: "Какая форма правления установлена в Российской Федерации согласно статье 1 Конституции?",
+                options: ["Конституционная монархия", "Республиканская форма правления", "Конфедерация", "Абсолютная монархия"],
+                correct: 1,
+                exp: "Россия — демократическое федеративное правовое государство с республиканской формой правления."
+            },
+            {
+                q: "Какой орган осуществляет исполнительную власть Российской Федерации?",
+                options: ["Правительство Российской Федерации", "Государственная Дума РФ", "Конституционный Суд РФ", "Совет Федерации РФ"],
+                correct: 0,
+                exp: "Согласно ст. 110 Конституции РФ, исполнительную власть Российской Федерации осуществляет Правительство РФ."
+            }
+        ],
+        4: [
+            {
+                q: "Что понимается под «технологическим суверенитетом» государства?",
+                options: ["Полный отказ от использования зарубежных изобретений", "Способность государства самостоятельно создавать и развивать критически важные технологии", "Закрытие границ для учёных", "Переход исключительно на аграрную экономику"],
+                correct: 1,
+                exp: "Технологический суверенитет означает наличие собственных научных школ, компетенций и производств в ключевых отраслях."
+            },
+            {
+                q: "Какая платформа объединяет конкурсы и социальные лифты для самореализации молодёжи в России?",
+                options: ["«Россия — страна возможностей»", "Только закрытые отраслевые фонды", "Исключительно спортивные федерации", "Международный валютный фонд"],
+                correct: 0,
+                exp: "Президентская платформа «Россия — страна возможностей» объединяет десятки проектов («Лидеры России», «Твой Ход» и др.) для развития талантов."
+            },
+            {
+                q: "На что направлены национальные проекты Российской Федерации?",
+                options: ["На прорывное научно-технологическое и социально-экономическое развитие страны и повышение качества жизни граждан", "Только на проведение праздничных мероприятий", "На сокращение числа университетов", "На отмену цифровизации"],
+                correct: 0,
+                exp: "Нацпроекты охватывают здравоохранение, образование, науку, демографию, цифровую экономику, экологию и инфраструктуру."
+            },
+            {
+                q: "Какой образ будущего России формируется в рамках курса «Основы российской государственности»?",
+                options: ["Суверенное, справедвое, технологически развитое государство-цивилизация с опорой на традиции и созидание", "Отказ от собственной культуры ради копирования чужих моделей", "Сырьевая экономика без развития науки", "Замкнутое общество без международного диалога"],
+                correct: 0,
+                exp: "Стратегический образ будущего России сочетает защиту суверенитета и традиционных ценностей с технологическим лидерством."
+            },
+            {
+                q: "Какую роль играет молодёжь в стратегии развития России?",
+                options: ["Главный кадровый, научный и созидательный ресурс будущего страны", "Пассивные наблюдатели реформ", "Только потребители цифрового контента", "Участники исключительно спортивных соревнований"],
+                correct: 0,
+                exp: "Молодёжь — носитель нового знания, научной инициативы и созидательной энергии, формирующая будущее государства."
+            }
+        ]
+    };
+
+    /**
+     * ============================================================================
+     * 3. СОСТОЯНИЕ ИГРЫ, НАСТРОЙКИ 2–3 ИГРОКОВ И ХРАНИЛИЩЕ ВОПРОСОВ ПРЕПОДАВАТЕЛЯ
+     * ============================================================================
+     */
+    const STORAGE_KEY = "org_board_custom_questions_v2";
+
+    const AVAILABLE_TOKENS = [
+        { icon: "🦅", label: "Герб" },
+        { icon: "📜", label: "Свиток" },
+        { icon: "⛵", label: "Ладья" },
+        { icon: "🦉", label: "Сова" },
+        { icon: "👑", label: "Корона" },
+        { icon: "🧭", label: "Компас" }
+    ];
+
+    const AVAILABLE_COLORS = [
+        { hex: "#1d4ed8", name: "Синий" },
+        { hex: "#b91c1c", name: "Красный" },
+        { hex: "#047857", name: "Изумрудный" }
+    ];
+
+    let selectedPlayerCount = 3; // По умолчанию 3 игрока (можно переключить на 2)
+
+    let setupProfiles = [
+        { name: "Игрок 1", token: "🦅", color: "#1d4ed8" },
+        { name: "Игрок 2", token: "📜", color: "#b91c1c" },
+        { name: "Игрок 3", token: "⛵", color: "#047857" }
+    ];
+
+    let customQuestions = [];
+
+    function loadCustomQuestions() {
+        try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                customQuestions = parsed.filter(item =>
+                    item &&
+                    typeof item.era === "number" &&
+                    item.era >= 0 && item.era <= 4 &&
+                    typeof item.q === "string" &&
+                    Array.isArray(item.options) && item.options.length === 4 &&
+                    typeof item.correct === "number"
+                );
+            }
+        } catch (err) {
+            customQuestions = [];
+        }
+    }
+
+    function saveCustomQuestions() {
+        try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(customQuestions));
+        } catch (err) {
+            // Безопасный fallback при отключённом localStorage
+        }
+    }
+
+    loadCustomQuestions();
+
+    const state = {
+        players: [],
+        currentPlayerIdx: 0,
+        roundNumber: 1,
+        phase: "idle", // 'idle' | 'rolling' | 'moving' | 'modal' | 'gameover'
+        usedQuestionIds: new Set(),
+        mistakes: [],
+        activeHandbookTab: 0
+    };
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * ============================================================================
+     * 4. СТАРТОВОЕ МЕНЮ (ВЫБОР 2/3 ИГРОКОВ, ФИШЕК И ЦВЕТОВ БЕЗ КОНФЛИКТОВ)
+     * ============================================================================
+     */
+    function ensureUniqueTokens() {
+        const used = new Set();
+        for (let i = 0; i < setupProfiles.length; i++) {
+            if (used.has(setupProfiles[i].token)) {
+                const freeToken = AVAILABLE_TOKENS.find(t => !used.has(t.icon));
+                if (freeToken) setupProfiles[i].token = freeToken.icon;
+            }
+            used.add(setupProfiles[i].token);
+        }
+    }
+
+    function setPlayerCount(count) {
+        sfx.click();
+        selectedPlayerCount = count === 2 ? 2 : 3;
+        renderSetupMenu();
+    }
+
+    function renderSetupMenu() {
+        ensureUniqueTokens();
+
+        const btn2 = document.getElementById("btnSelect2Players");
+        const btn3 = document.getElementById("btnSelect3Players");
+        const startLabel = document.getElementById("btnStartGameLabel");
+
+        if (selectedPlayerCount === 2) {
+            btn2.className = "min-h-[48px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-slate-900 text-amber-300 shadow transition";
+            btn3.className = "min-h-[48px] px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-300 transition";
+            startLabel.textContent = "Начать игру (2 игрока)";
+        } else {
+            btn3.className = "min-h-[48px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-slate-900 text-amber-300 shadow transition";
+            btn2.className = "min-h-[48px] px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-300 transition";
+            startLabel.textContent = "Начать игру (3 игрока)";
+        }
+
+        const grid = document.getElementById("playersSetupGrid");
+        grid.className = selectedPlayerCount === 2
+            ? "grid grid-cols-1 md:grid-cols-2 gap-3 mb-5"
+            : "grid grid-cols-1 md:grid-cols-3 gap-3 mb-5";
+
+        const activeProfiles = setupProfiles.slice(0, selectedPlayerCount);
+        grid.innerHTML = activeProfiles.map((prof, pIdx) => `
+            <div class="bg-white p-3.5 rounded-2xl border-2 shadow-sm transition" style="border-color: ${prof.color}66">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white" style="background-color: ${prof.color}">
+                        Игрок ${pIdx + 1}
+                    </span>
+                    <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg text-white shadow" style="background-color: ${prof.color}">
+                        ${prof.token}
+                    </span>
+                </div>
+
+                <input
+                    type="text"
+                    maxlength="14"
+                    value="${escapeHtml(prof.name)}"
+                    data-player-idx="${pIdx}"
+                    class="setup-name-input w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-slate-900 mb-3 focus:outline-none focus:border-amber-600"
+                    placeholder="Имя игрока ${pIdx + 1}"
+                >
+
+                <div class="text-[11px] font-bold text-slate-500 mb-1.5">Уникальная фишка:</div>
+                <div class="grid grid-cols-6 gap-1.5 mb-3">
+                    ${AVAILABLE_TOKENS.map(t => {
+                        const isSelected = prof.token === t.icon;
+                        const takenByOther = activeProfiles.some((other, oIdx) => oIdx !== pIdx && other.token === t.icon);
+                        return `
+                            <button
+                                type="button"
+                                data-pidx="${pIdx}"
+                                data-token="${t.icon}"
+                                title="${t.label}${takenByOther ? ' (занято другим игроком — поменяется местами)' : ''}"
+                                class="setup-token-btn min-h-[42px] rounded-xl text-base flex items-center justify-center border transition ${isSelected ? 'border-slate-900 bg-amber-100 scale-105 shadow-sm' : takenByOther ? 'border-slate-200 bg-slate-100 opacity-45' : 'border-slate-200 bg-slate-50 hover:bg-amber-50'}"
+                            >${t.icon}</button>
+                        `;
+                    }).join("")}
+                </div>
+
+                <div class="text-[11px] font-bold text-slate-500 mb-1.5">Цвет фишки:</div>
+                <div class="flex items-center gap-2.5">
+                    ${AVAILABLE_COLORS.map(c => `
+                        <button
+                            type="button"
+                            data-pidx="${pIdx}"
+                            data-color="${c.hex}"
+                            title="${c.name}"
+                            style="background-color: ${c.hex}"
+                            class="setup-color-btn w-9 h-9 rounded-full transition ${prof.color === c.hex ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : 'opacity-70 hover:opacity-100'}"
+                        ></button>
+                    `).join("")}
+                </div>
+            </div>
+        `).join("");
+
+        // Привязка обработчиков внутри карточек игроков
+        grid.querySelectorAll(".setup-name-input").forEach(inp => {
+            inp.addEventListener("input", function (e) {
+                const idx = Number(e.target.dataset.playerIdx);
+                setupProfiles[idx].name = e.target.value;
+            });
+        });
+
+        grid.querySelectorAll(".setup-token-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                sfx.click();
+                const idx = Number(btn.dataset.pidx);
+                const chosenToken = btn.dataset.token;
+                const oldToken = setupProfiles[idx].token;
+
+                // Если выбранная фишка уже занята другим игроком — меняем их фишками (никаких дублей!)
+                const conflictIdx = setupProfiles.findIndex((p, i) => i !== idx && p.token === chosenToken);
+                if (conflictIdx !== -1) {
+                    setupProfiles[conflictIdx].token = oldToken;
+                }
+                setupProfiles[idx].token = chosenToken;
+                renderSetupMenu();
+            });
+        });
+
+        grid.querySelectorAll(".setup-color-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                sfx.click();
+                const idx = Number(btn.dataset.pidx);
+                setupProfiles[idx].color = btn.dataset.color;
+                renderSetupMenu();
+            });
+        });
+    }
+
+    /**
+     * ============================================================================
+     * 5. ПАНЕЛЬ ПРЕПОДАВАТЕЛЯ (ДОБАВЛЕНИЕ, УДАЛЕНИЕ, СБРОС, ЭКСПОРТ/ИМПОРТ JSON)
+     * ============================================================================
+     */
+    function showTeacherNotice(msg, isOk = true) {
+        const el = document.getElementById("teacherNotification");
+        el.textContent = msg;
+        el.className = isOk
+            ? "p-3 rounded-2xl text-xs sm:text-sm font-extrabold border bg-emerald-50 border-emerald-300 text-emerald-900"
+            : "p-3 rounded-2xl text-xs sm:text-sm font-extrabold border bg-rose-50 border-rose-300 text-rose-900";
+        el.classList.remove("hidden");
+    }
+
+    function renderTeacherQuestions() {
+        const baseCount = Object.values(BASE_QUESTIONS_BANK).reduce((acc, arr) => acc + arr.length, 0);
+        const customCount = customQuestions.length;
+
+        document.getElementById("teacherTotalQuestionsBadge").textContent =
+            `В колоде: ${baseCount} базовых + ${customCount} авторских вопросов`;
+        document.getElementById("customQuestionsCountLabel").textContent = customCount;
+
+        const resetBtn = document.getElementById("btnResetAllCustomQuestions");
+        if (customCount > 0) {
+            resetBtn.classList.remove("hidden");
+        } else {
+            resetBtn.classList.add("hidden");
+        }
+
+        const listEl = document.getElementById("customQuestionsList");
+        if (customCount === 0) {
+            listEl.innerHTML = `<div class="text-slate-500 italic py-2">Авторских вопросов пока нет. Заполните форму выше, чтобы добавить свой вопрос.</div>`;
+            return;
+        }
+
+        const letters = ["А", "Б", "В", "Г"];
+        listEl.innerHTML = customQuestions.slice().reverse().map(item => {
+            const era = ERAS[item.era] || ERAS[0];
+            return `
+                <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background-color: ${era.color}">
+                                Раздел ${era.roman}
+                            </span>
+                            <span class="text-[11px] font-bold text-emerald-700">
+                                Верный: ${letters[item.correct]} (${escapeHtml(item.options[item.correct])})
+                            </span>
+                        </div>
+                        <div class="font-extrabold text-slate-900 text-xs sm:text-sm mb-1">${escapeHtml(item.q)}</div>
+                        ${item.exp ? `<div class="text-[11px] text-slate-600">Пояснение: ${escapeHtml(item.exp)}</div>` : ""}
+                    </div>
+                    <button type="button" data-del-id="${item.id}" class="btn-del-custom-q min-w-[42px] min-h-[42px] rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold text-sm flex items-center justify-center shrink-0 transition" title="Удалить вопрос">
+                        🗑️
+                    </button>
+                </div>
+            `;
+        }).join("");
+
+        listEl.querySelectorAll(".btn-del-custom-q").forEach(btn => {
+            btn.addEventListener("click", function () {
+                sfx.click();
+                const id = btn.dataset.delId;
+                customQuestions = customQuestions.filter(q => q.id !== id);
+                saveCustomQuestions();
+                renderTeacherQuestions();
+                showTeacherNotice("Вопрос удалён из колоды.", true);
+            });
+        });
+    }
+
+    function openTeacherModal() {
+        sfx.click();
+        document.getElementById("teacherNotification").classList.add("hidden");
+        renderTeacherQuestions();
+        document.getElementById("teacherModal").classList.remove("hidden");
+    }
+
+    function closeTeacherModal() {
+        sfx.click();
+        document.getElementById("teacherModal").classList.add("hidden");
+    }
+
+    document.getElementById("teacherQuestionForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const era = Number(document.getElementById("teacherEraSelect").value);
+        const qText = document.getElementById("teacherQuestionText").value.trim();
+        const opt0 = document.getElementById("teacherOpt0").value.trim();
+        const opt1 = document.getElementById("teacherOpt1").value.trim();
+        const opt2 = document.getElementById("teacherOpt2").value.trim();
+        const opt3 = document.getElementById("teacherOpt3").value.trim();
+        const expText = document.getElementById("teacherQuestionExp").value.trim();
+        const checkedRadio = document.querySelector('input[name="teacherCorrectOpt"]:checked');
+        const correctIdx = checkedRadio ? Number(checkedRadio.value) : 0;
+
+        if (!qText) {
+            showTeacherNotice("Введите текст вопроса.", false);
+            return;
+        }
+        if (!opt0 || !opt1 || !opt2 || !opt3) {
+            showTeacherNotice("Заполните все 4 варианта ответа (А, Б, В, Г).", false);
+            return;
+        }
+
+        const optionsArr = [opt0, opt1, opt2, opt3];
+        customQuestions.push({
+            id: "cq_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+            era: era,
+            q: qText,
+            options: optionsArr,
+            correct: correctIdx,
+            exp: expText || ("Правильный ответ: " + optionsArr[correctIdx] + ".")
+        });
+
+        saveCustomQuestions();
+        sfx.good();
+
+        document.getElementById("teacherQuestionText").value = "";
+        document.getElementById("teacherOpt0").value = "";
+        document.getElementById("teacherOpt1").value = "";
+        document.getElementById("teacherOpt2").value = "";
+        document.getElementById("teacherOpt3").value = "";
+        document.getElementById("teacherQuestionExp").value = "";
+        const firstRadio = document.querySelector('input[name="teacherCorrectOpt"][value="0"]');
+        if (firstRadio) firstRadio.checked = true;
+
+        renderTeacherQuestions();
+        showTeacherNotice(`✅ Вопрос добавлен в Раздел ${ERAS[era].roman} и включён в колоду!`, true);
+    });
+
+    document.getElementById("btnResetAllCustomQuestions").addEventListener("click", function () {
+        sfx.click();
+        customQuestions = [];
+        saveCustomQuestions();
+        renderTeacherQuestions();
+        showTeacherNotice("Все добавленные преподавателем вопросы удалены.", true);
+    });
+
+    document.getElementById("btnExportQuestionsJson").addEventListener("click", function () {
+        sfx.click();
+        if (customQuestions.length === 0) {
+            showTeacherNotice("Сначала добавьте хотя бы один вопрос для экспорта.", false);
+            return;
+        }
+        const jsonStr = JSON.stringify(customQuestions, null, 2);
+
+        // Копируем в буфер обмена через fallback textarea
+        try {
+            const ta = document.createElement("textarea");
+            ta.value = jsonStr;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+        } catch (e) {}
+
+        // Скачиваем файл org_questions.json
+        try {
+            const blob = new Blob([jsonStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "org_questions.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (e) {}
+
+        showTeacherNotice(`📤 База (${customQuestions.length} вопр.) скопирована в буфер и скачана как org_questions.json!`, true);
+    });
+
+    function importJsonArray(rawText) {
+        try {
+            const parsed = JSON.parse(rawText);
+            if (!Array.isArray(parsed)) {
+                showTeacherNotice("Неверный формат: ожидается JSON-массив вопросов.", false);
+                return;
+            }
+            let added = 0;
+            parsed.forEach(item => {
+                if (
+                    item &&
+                    typeof item.q === "string" && item.q.trim() &&
+                    Array.isArray(item.options) && item.options.length === 4 &&
+                    typeof item.correct === "number" && item.correct >= 0 && item.correct <= 3
+                ) {
+                    const eraVal = (typeof item.era === "number" && item.era >= 0 && item.era <= 4) ? item.era : 0;
+                    customQuestions.push({
+                        id: "cq_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
+                        era: eraVal,
+                        q: item.q.trim(),
+                        options: item.options.map(o => String(o).trim()),
+                        correct: item.correct,
+                        exp: item.exp ? String(item.exp).trim() : ("Правильный ответ: " + item.options[item.correct] + ".")
+                    });
+                    added++;
+                }
+            });
+
+            if (added === 0) {
+                showTeacherNotice("В переданном JSON не найдено корректных вопросов.", false);
+            } else {
+                saveCustomQuestions();
+                sfx.good();
+                renderTeacherQuestions();
+                showTeacherNotice(`📥 Успешно импортировано вопросов: ${added}!`, true);
+            }
+        } catch (err) {
+            showTeacherNotice("Ошибка разбора JSON. Проверьте синтаксис.", false);
+        }
+    }
+
+    document.getElementById("inputImportQuestionsJson").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+            importJsonArray(ev.target.result);
+            e.target.value = "";
+        };
+        reader.readAsText(file);
+    });
+
+    document.getElementById("btnTogglePasteJson").addEventListener("click", function () {
+        sfx.click();
+        document.getElementById("pasteJsonBox").classList.toggle("hidden");
+    });
+
+    document.getElementById("btnApplyPasteJson").addEventListener("click", function () {
+        const raw = document.getElementById("pasteJsonTextarea").value.trim();
+        if (!raw) {
+            showTeacherNotice("Вставьте текст JSON в поле выше.", false);
+            return;
+        }
+        importJsonArray(raw);
+        document.getElementById("pasteJsonTextarea").value = "";
+    });
+
+    /**
+     * ============================================================================
+     * 6. СПРАВОЧНИК ПО 5 РАЗДЕЛАМ КУРСА ОРГ
+     * ============================================================================
+     */
+    function renderHandbook(eraIdx) {
+        state.activeHandbookTab = eraIdx;
+        const tabsEl = document.getElementById("handbookTabs");
+        tabsEl.innerHTML = ERAS.map(era => `
+            <button
+                type="button"
+                data-era="${era.id}"
+                class="hb-tab min-h-[42px] px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition shrink-0 ${era.id === eraIdx ? 'text-white shadow' : 'bg-slate-200 text-slate-700 hover:bg-slate-300'}"
+                style="${era.id === eraIdx ? `background-color: ${era.color}` : ''}"
+            >Раздел ${era.roman}</button>
+        `).join("");
+
+        tabsEl.querySelectorAll(".hb-tab").forEach(btn => {
+            btn.addEventListener("click", function () {
+                sfx.click();
+                renderHandbook(Number(btn.dataset.era));
+            });
+        });
+
+        const era = ERAS[eraIdx];
+        document.getElementById("handbookBody").innerHTML = `
+            <div class="p-4 rounded-2xl bg-white border-2" style="border-color: ${era.color}55">
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold text-white" style="background-color: ${era.color}">
+                        Раздел ${era.roman}
+                    </span>
+                    <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">${era.title}</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3.5">${era.summary}</p>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Ключевые понятия раздела:</div>
+                <div class="flex flex-wrap gap-1.5">
+                    ${era.terms.map(term => `
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-bold" style="background-color: ${era.bgTint}; color: ${era.color}">
+                            ${term}
+                        </span>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    }
+
+    function openHandbookModal() {
+        sfx.click();
+        const currentEra = state.players.length > 0
+            ? BOARD_TILES[state.players[state.currentPlayerIdx].pos].era
+            : 0;
+        renderHandbook(currentEra);
+        document.getElementById("handbookModal").classList.remove("hidden");
+    }
+
+    function closeHandbookModal() {
+        sfx.click();
+        document.getElementById("handbookModal").classList.add("hidden");
+    }
+
+    /**
+     * ============================================================================
+     * 7. ИНИЦИАЛИЗАЦИЯ И ОТРИСОВКА ИГРОВОГО ПОЛЯ (32 КЛЕТКИ ЗМЕЙКОЙ)
+     * ============================================================================
+     */
+    function getTileTheme(tile) {
+        switch (tile.type) {
+            case "start":
+                return { bg: "bg-slate-900 text-white", border: "#fbbf24" };
+            case "finish":
+                return { bg: "bg-gradient-to-br from-amber-500 to-orange-700 text-white", border: "#fef08a" };
+            case "fact":
+                return { bg: "bg-blue-50 text-blue-950", border: "#2563eb" };
+            case "question":
+                return { bg: "bg-purple-700 text-white", border: "#ddd6fe" };
+            case "boost":
+                return { bg: "bg-emerald-700 text-white", border: "#a7f3d0" };
+            case "challenge":
+                return { bg: "bg-red-700 text-white", border: "#fecaca" };
+            case "chance":
+                return { bg: "bg-amber-400 text-slate-950", border: "#78350f" };
+            default:
+                return { bg: "bg-white text-slate-900", border: "#94a3b8" };
+        }
+    }
+
+    function renderBoardGrid() {
+        const grid = document.getElementById("boardGrid");
+        const isMobile = window.innerWidth < 768;
+        const cols = isMobile ? 4 : 8;
+
+        // Строим змейку: чётные ряды слева направо, нечётные — справа налево
+        const orderedTiles = [];
+        const totalRows = Math.ceil(BOARD_TILES.length / cols);
+        for (let r = 0; r < totalRows; r++) {
+            const rowSlice = BOARD_TILES.slice(r * cols, (r + 1) * cols);
+            if (r % 2 === 1) rowSlice.reverse();
+            orderedTiles.push(...rowSlice);
+        }
+
+        grid.innerHTML = orderedTiles.map(tile => {
+            const era = ERAS[tile.era];
+            const theme = getTileTheme(tile);
+            const playersHere = state.players.filter(p => p.pos === tile.index);
+            const activePlayer = state.players[state.currentPlayerIdx];
+            const isActiveTile = activePlayer && activePlayer.pos === tile.index && state.phase !== "gameover";
+
+            // Смещение фишек, чтобы 2 или 3 фишки на одной клетке не перекрывали друг друга
+            const offsets = [
+                "-translate-x-2 -translate-y-1",
+                "translate-x-2 -translate-y-1",
+                "translate-y-2"
+            ];
+
+            const tokensHtml = playersHere.map((p, idx) => {
+                const offsetCls = playersHere.length > 1 ? offsets[idx % 3] : "";
+                const isTurnToken = activePlayer && p.id === activePlayer.id && state.phase !== "gameover";
+                return `
+                    <span
+                        title="${escapeHtml(p.name)}"
+                        style="background-color: ${p.color}"
+                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-sm sm:text-base text-white transition-transform duration-200 ${offsetCls} ${isTurnToken ? 'ring-2 ring-amber-300 scale-110 z-20' : 'z-10'}"
+                    >${p.token}</span>
+                `;
+            }).join("");
+
+            return `
+                <button
+                    type="button"
+                    data-tile-idx="${tile.index}"
+                    style="border-color: ${theme.border}"
+                    class="board-tile-btn relative min-h-[68px] sm:min-h-[82px] rounded-2xl border-[2.5px] p-1.5 flex flex-col items-center justify-between shadow-sm hover:brightness-105 active:scale-95 transition select-none ${theme.bg} ${isActiveTile ? 'active-tile-glow' : ''}"
+                >
+                    <div class="w-full flex items-center justify-between text-[10px] sm:text-xs font-extrabold leading-none">
+                        <span class="px-1.5 py-0.5 rounded-md bg-black/20 text-current">${tile.num}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-white text-[9px]" style="background-color: ${era.color}">${era.roman}</span>
+                    </div>
+
+                    <div class="text-lg sm:text-2xl leading-none my-0.5">${tile.icon}</div>
+
+                    <div class="text-[9px] sm:text-[10px] font-bold leading-tight text-center line-clamp-1 w-full opacity-90">
+                        ${tile.title}
+                    </div>
+
+                    <!-- Контейнер фишек игроков на клетке -->
+                    ${playersHere.length > 0 ? `
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            ${tokensHtml}
+                        </div>
+                    ` : ""}
+                </button>
+            `;
+        }).join("");
+
+        // Нажатие на любую клетку показывает её описание в баннере над полем
+        grid.querySelectorAll(".board-tile-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                sfx.click();
+                const idx = Number(btn.dataset.tileIdx);
+                const tile = BOARD_TILES[idx];
+                const era = ERAS[tile.era];
+                document.getElementById("boardInstructionBanner").textContent =
+                    `Клетка ${tile.num} (Раздел ${era.roman}): ${tile.title}${tile.text ? " — " + tile.text : ""}`;
+            });
+        });
+    }
+
+    window.addEventListener("resize", renderBoardGrid);
+
+    function startNewGame() {
+        sfx.init();
+        const activeProfiles = setupProfiles.slice(0, selectedPlayerCount);
+
+        state.players = activeProfiles.map((prof, idx) => ({
+            id: idx,
+            name: (prof.name || "").trim() || `Игрок ${idx + 1}`,
+            token: prof.token,
+            color: prof.color,
+            pos: 0,
+            score: 0,
+            correctAnswers: 0,
+            totalAnswers: 0,
+            hasShield: false
+        }));
+
+        state.currentPlayerIdx = 0;
+        state.roundNumber = 1;
+        state.phase = "idle";
+        state.usedQuestionIds = new Set();
+        state.mistakes = [];
+
+        document.getElementById("setupModal").classList.add("hidden");
+        document.getElementById("victoryModal").classList.add("hidden");
+        document.getElementById("headerSubtitle").textContent =
+            `Настольная бродилка • Pass & Play (${selectedPlayerCount} игрока)`;
+
+        const logEl = document.getElementById("gameLog");
+        logEl.innerHTML = "";
+        addLog(`🎲 Началась партия (${selectedPlayerCount} игрока): <strong>${state.players.map(p => `${p.token} ${escapeHtml(p.name)}`).join(", ")}</strong>.`);
+
+        setDiceFace(1);
+        updatePlayersStrip();
+        updateTurnBanner();
+        renderBoardGrid();
+    }
+
+    function addLog(html) {
+        const logEl = document.getElementById("gameLog");
+        if (!logEl) return;
+        const row = document.createElement("div");
+        row.className = "py-1 border-b border-slate-800 leading-snug";
+        row.innerHTML = html;
+        logEl.prepend(row);
+        logEl.scrollTop = 0;
+    }
+
+    function updatePlayersStrip() {
+        const strip = document.getElementById("topPlayersStrip");
+        strip.className = state.players.length === 2
+            ? "grid grid-cols-2 gap-2 sm:gap-3"
+            : "grid grid-cols-3 gap-1.5 sm:gap-2.5";
+
+        strip.innerHTML = state.players.map((p, idx) => {
+            const isTurn = idx === state.currentPlayerIdx && state.phase !== "gameover";
+            const tileNum = BOARD_TILES[p.pos].num;
+            return `
+                <div class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center justify-between gap-1.5 min-w-0 ${isTurn ? 'bg-slate-800 border-amber-400 shadow-md scale-[1.01]' : 'bg-slate-900/75 border-slate-700/70 opacity-80'}">
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-sm sm:text-base text-white shrink-0 border border-white/80 shadow" style="background-color: ${p.color}">
+                            ${p.token}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="font-extrabold text-[11px] sm:text-xs text-white truncate flex items-center gap-1">
+                                <span>${escapeHtml(p.name)}</span>
+                                ${p.hasShield ? '<span title="Активен Щит исторической памяти">🛡️</span>' : ''}
+                            </div>
+                            <div class="text-[10px] sm:text-[11px] text-slate-300 truncate">
+                                Кл. <strong class="text-amber-300">${tileNum}</strong>/32
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0 pl-1">
+                        <div class="text-[9px] sm:text-[10px] text-slate-400 leading-none">Очки</div>
+                        <div class="text-xs sm:text-sm font-extrabold text-amber-400 leading-tight">${p.score}</div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function updateTurnBanner() {
+        const p = state.players[state.currentPlayerIdx];
+        if (!p) return;
+        const era = ERAS[BOARD_TILES[p.pos].era];
+
+        document.getElementById("turnCounterBadge").textContent = `Раунд ${state.roundNumber}`;
+        document.getElementById("activeTurnTitle").innerHTML = `Ходит: <span class="text-amber-300">${p.token} ${escapeHtml(p.name)}</span>`;
+
+        const eraBadge = document.getElementById("boardCurrentEraBadge");
+        eraBadge.textContent = `${era.roman}. ${era.title}`;
+        eraBadge.style.backgroundColor = era.color;
+
+        const btnRoll = document.getElementById("btnRollDice");
+        btnRoll.disabled = state.phase !== "idle";
+        document.getElementById("diceResultLabel").textContent = "Бросайте кубик!";
+        document.getElementById("boardInstructionBanner").textContent = `Ход игрока ${p.name} — нажмите «Бросить кубик»`;
+    }
+
+    /**
+     * ============================================================================
+     * 8. 3D КУБИК И ПОШАГОВОЕ ПЕРЕМЕЩЕНИЕ ПО КЛЕТКАМ
+     * ============================================================================
+     */
+    const DICE_ROTATIONS = {
+        1: "rotateX(0deg) rotateY(0deg)",
+        2: "rotateX(0deg) rotateY(-90deg)",
+        3: "rotateX(0deg) rotateY(-180deg)",
+        4: "rotateX(0deg) rotateY(90deg)",
+        5: "rotateX(-90deg) rotateY(0deg)",
+        6: "rotateX(90deg) rotateY(0deg)"
+    };
+
+    function setDiceFace(val) {
+        const cube = document.getElementById("diceCube");
+        cube.classList.remove("rolling");
+        cube.style.transform = DICE_ROTATIONS[val];
+    }
+
+    function rollDice() {
+        if (state.phase !== "idle" || state.players.length === 0) return;
+        state.phase = "rolling";
+        document.getElementById("btnRollDice").disabled = true;
+
+        sfx.dice();
+        const cube = document.getElementById("diceCube");
+        cube.classList.add("rolling");
+        document.getElementById("diceResultLabel").textContent = "Кубик крутится...";
+
+        const rolled = Math.floor(Math.random() * 6) + 1;
+
+        setTimeout(() => {
+            setDiceFace(rolled);
+            const p = state.players[state.currentPlayerIdx];
+            document.getElementById("diceResultLabel").textContent = `Выпало: ${rolled}!`;
+            addLog(`🎲 <strong>${p.token} ${escapeHtml(p.name)}</strong> выбросил <strong>${rolled}</strong>.`);
+
+            movePlayerSteps(p, rolled, () => {
+                handleTileArrival(p);
+            });
+        }, 680);
+    }
+
+    function movePlayerSteps(player, steps, onComplete) {
+        state.phase = "moving";
+        const dir = steps >= 0 ? 1 : -1;
+        let left = Math.abs(steps);
+
+        function step() {
+            if (left <= 0) {
+                updatePlayersStrip();
+                renderBoardGrid();
+                if (onComplete) onComplete();
+                return;
+            }
+
+            const nextPos = Math.max(0, Math.min(BOARD_TILES.length - 1, player.pos + dir));
+            if (nextPos === player.pos) {
+                updatePlayersStrip();
+                renderBoardGrid();
+                if (onComplete) onComplete();
+                return;
+            }
+
+            player.pos = nextPos;
+            left--;
+            sfx.step();
+            updatePlayersStrip();
+            renderBoardGrid();
+
+            // Достигли финишной 32-й клетки
+            if (player.pos === BOARD_TILES.length - 1) {
+                if (onComplete) onComplete();
+                return;
+            }
+
+            setTimeout(step, 230);
+        }
+
+        step();
+    }
+
+    /**
+     * ============================================================================
+     * 9. ЛОГИКА КЛЕТОК ПОЛЯ (СТАРТ, ФАКТ, ВОПРОС, ПРОРЫВ, ВЫЗОВ, СОБЫТИЕ, ФИНИШ)
+     * ============================================================================
+     */
+    function handleTileArrival(player) {
+        const tile = BOARD_TILES[player.pos];
+        const era = ERAS[tile.era];
+
+        const eraBadge = document.getElementById("boardCurrentEraBadge");
+        eraBadge.textContent = `${era.roman}. ${era.title}`;
+        eraBadge.style.backgroundColor = era.color;
+
+        // 1. Финиш (Клетка 32)
+        if (tile.type === "finish") {
+            sfx.win();
+            player.score += 3;
+            addLog(`🏆 <strong>${player.token} ${escapeHtml(player.name)}</strong> первым достиг 32-й клетки «Суверенное будущее» (+3 очка)!`);
+            finishGame(player);
+            return;
+        }
+
+        // 2. Факт раздела или Старт (Синяя клетка)
+        if (tile.type === "fact" || tile.type === "start") {
+            player.score += 1;
+            sfx.good();
+            addLog(`📘 <strong>${escapeHtml(player.name)}</strong> изучил клетку №${tile.num} «${tile.title}» (+1 очко).`);
+            updatePlayersStrip();
+
+            openEventModal({
+                badge: `Раздел ${era.roman}: ${era.title}`,
+                badgeColor: era.color,
+                icon: tile.icon,
+                title: `Клетка ${tile.num}: ${tile.title}`,
+                desc: tile.text,
+                effect: "+1 очко знаний за изучение материала курса",
+                effectCls: "bg-blue-100 text-blue-950",
+                onConfirm: () => endTurn()
+            });
+            return;
+        }
+
+        // 3. Прорыв вперёд +2/+3 шага (Зелёная клетка)
+        if (tile.type === "boost") {
+            sfx.good();
+            addLog(`🚀 <strong>${escapeHtml(player.name)}</strong> попал на клетку прорыва «${tile.title}»!`);
+            openEventModal({
+                badge: `🚀 Прорыв (+${tile.steps} клетки)`,
+                badgeColor: "#047857",
+                icon: tile.icon,
+                title: `Клетка ${tile.num}: ${tile.title}`,
+                desc: tile.text,
+                effect: `Ответьте на вопрос раздела, чтобы продвинуться на +${tile.steps} клетки вперёд!`,
+                effectCls: "bg-emerald-100 text-emerald-950",
+                confirmText: "Ответить на вопрос →",
+                onConfirm: () => {
+                    openQuestionModal(player, tile.era, { mode: "boost", boostSteps: tile.steps });
+                }
+            });
+            return;
+        }
+
+        // 4. Вызов назад -2 шага с шансом отыграться или применить Щит (Красная клетка)
+        if (tile.type === "challenge") {
+            if (player.hasShield) {
+                player.hasShield = false;
+                sfx.good();
+                addLog(`🛡️ <strong>${escapeHtml(player.name)}</strong> применил «Щит исторической памяти» и избежал отката!`);
+                updatePlayersStrip();
+                renderBoardGrid();
+
+                openEventModal({
+                    badge: "🛡️ Защита сработала!",
+                    badgeColor: "#1d4ed8",
+                    icon: "🛡️",
+                    title: `Клетка ${tile.num}: ${tile.title}`,
+                    desc: "Ваш «Щит исторической памяти» нейтрализовал вызов! Вы остаётесь на своей клетке без отката.",
+                    effect: "Откат назад отменён!",
+                    effectCls: "bg-blue-100 text-blue-950",
+                    onConfirm: () => endTurn()
+                });
+                return;
+            }
+
+            sfx.bad();
+            addLog(`⚠️ <strong>${escapeHtml(player.name)}</strong> столкнулся с вызовом «${tile.title}»!`);
+            openEventModal({
+                badge: "⚠️ Вызов курса",
+                badgeColor: "#b91c1c",
+                icon: tile.icon,
+                title: `Клетка ${tile.num}: ${tile.title}`,
+                desc: tile.text,
+                effect: "Откат на 2 клетки назад — или отыграйтесь, ответив на вопрос!",
+                effectCls: "bg-red-100 text-red-950",
+                allowDefend: true,
+                onDefend: () => {
+                    openQuestionModal(player, tile.era, { mode: "defense" });
+                },
+                onConfirm: () => {
+                    movePlayerSteps(player, tile.steps, () => endTurn());
+                }
+            });
+            return;
+        }
+
+        // 5. Событие курса (Жёлтая клетка)
+        if (tile.type === "chance") {
+            const card = CHANCE_CARDS[Math.floor(Math.random() * CHANCE_CARDS.length)];
+            sfx.good();
+
+            if (card.type === "extra_roll") {
+                player.score += 1;
+                addLog(`🎲 <strong>${escapeHtml(player.name)}</strong> получил событие «${card.title}» (+1 очко и доп. ход)!`);
+                updatePlayersStrip();
+
+                openEventModal({
+                    badge: "⭐ Событие курса",
+                    badgeColor: "#d97706",
+                    icon: card.icon,
+                    title: card.title,
+                    desc: card.desc,
+                    effect: card.effectText,
+                    effectCls: "bg-amber-100 text-amber-950",
+                    confirmText: "Сделать дополнительный бросок 🎲",
+                    onConfirm: () => {
+                        state.phase = "idle";
+                        updateTurnBanner();
+                        document.getElementById("diceResultLabel").textContent = "Дополнительный ход!";
+                        document.getElementById("boardInstructionBanner").textContent = `${player.name}, бросайте кубик ещё раз!`;
+                    }
+                });
+                return;
+            }
+
+            if (card.type === "shield") {
+                player.score += 1;
+                player.hasShield = true;
+                addLog(`🛡️ <strong>${escapeHtml(player.name)}</strong> получил «Щит исторической памяти» (+1 очко)!`);
+                updatePlayersStrip();
+                renderBoardGrid();
+
+                openEventModal({
+                    badge: "⭐ Событие курса",
+                    badgeColor: "#d97706",
+                    icon: card.icon,
+                    title: card.title,
+                    desc: card.desc,
+                    effect: card.effectText,
+                    effectCls: "bg-amber-100 text-amber-950",
+                    onConfirm: () => endTurn()
+                });
+                return;
+            }
+
+            if (card.type === "question_choice") {
+                addLog(`🎙️ <strong>${escapeHtml(player.name)}</strong> попал на «${card.title}» (выбор награды).`);
+                openEventModal({
+                    badge: "⭐ Событие курса",
+                    badgeColor: "#d97706",
+                    icon: card.icon,
+                    title: card.title,
+                    desc: card.desc,
+                    effect: card.effectText,
+                    effectCls: "bg-amber-100 text-amber-950",
+                    allowBonusChoice: true,
+                    confirmText: "Забрать +1 очко и завершить ход",
+                    onBonusChoice: () => {
+                        openQuestionModal(player, tile.era, { mode: "bonus_question" });
+                    },
+                    onConfirm: () => {
+                        player.score += 1;
+                        updatePlayersStrip();
+                        endTurn();
+                    }
+                });
+                return;
+            }
+
+            // Солидарность (взаимопомощь)
+            player.score += 2;
+            state.players.forEach(other => {
+                if (other.id !== player.id) other.score += 1;
+            });
+            addLog(`🤝 <strong>${escapeHtml(player.name)}</strong> открыл «${card.title}» (+2 очка себе и +1 остальным).`);
+            updatePlayersStrip();
+
+            openEventModal({
+                badge: "⭐ Событие курса",
+                badgeColor: "#d97706",
+                icon: card.icon,
+                title: card.title,
+                desc: card.desc,
+                effect: card.effectText,
+                effectCls: "bg-amber-100 text-amber-950",
+                onConfirm: () => endTurn()
+            });
+            return;
+        }
+
+        // 6. Испытание / Вопрос (Фиолетовая клетка)
+        if (tile.type === "question") {
+            openQuestionModal(player, tile.era, { mode: "normal" });
+        }
+    }
+
+    function openEventModal({
+        badge,
+        badgeColor,
+        icon,
+        title,
+        desc,
+        effect,
+        effectCls,
+        allowDefend = false,
+        allowBonusChoice = false,
+        confirmText = "Продолжить",
+        onDefend,
+        onBonusChoice,
+        onConfirm
+    }) {
+        state.phase = "modal";
+        const modal = document.getElementById("eventCardModal");
+        const badgeEl = document.getElementById("eventCardBadge");
+        badgeEl.textContent = badge;
+        badgeEl.style.backgroundColor = badgeColor;
+
+        document.getElementById("eventCardIcon").textContent = icon;
+        document.getElementById("eventCardTitle").textContent = title;
+        document.getElementById("eventCardDesc").textContent = desc;
+
+        const effectEl = document.getElementById("eventCardEffect");
+        effectEl.textContent = effect;
+        effectEl.className = `text-xs sm:text-sm font-extrabold px-3.5 py-2.5 rounded-xl mb-4 ${effectCls}`;
+
+        const btnDefend = document.getElementById("btnChallengeDefend");
+        const btnBonus = document.getElementById("btnEventBonusChoice");
+        const btnOk = document.getElementById("btnEventCardOk");
+
+        btnDefend.classList.add("hidden");
+        btnBonus.classList.add("hidden");
+
+        if (allowDefend) {
+            btnDefend.classList.remove("hidden");
+            btnOk.textContent = "Отступить на 2 клетки назад";
+            btnDefend.onclick = function () {
+                sfx.click();
+                modal.classList.add("hidden");
+                if (onDefend) onDefend();
+            };
+        } else if (allowBonusChoice) {
+            btnBonus.classList.remove("hidden");
+            btnOk.textContent = confirmText;
+            btnBonus.onclick = function () {
+                sfx.click();
+                modal.classList.add("hidden");
+                if (onBonusChoice) onBonusChoice();
+            };
+        } else {
+            btnOk.textContent = confirmText;
+        }
+
+        btnOk.onclick = function () {
+            sfx.click();
+            modal.classList.add("hidden");
+            if (onConfirm) onConfirm();
+        };
+
+        modal.classList.remove("hidden");
+    }
+
+    /**
+     * ============================================================================
+     * 10. ВЫБОР ВОПРОСА БЕЗ ПОВТОРОВ И МОДАЛЬНОЕ ОКНО ИСПЫТАНИЯ
+     * ============================================================================
+     */
+    function drawQuestion(eraId) {
+        const baseList = (BASE_QUESTIONS_BANK[eraId] || BASE_QUESTIONS_BANK[0]).map((q, idx) => ({
+            ...q,
+            uid: `base_${eraId}_${idx}`
+        }));
+        const customList = customQuestions
+            .filter(cq => cq.era === eraId)
+            .map(cq => ({
+                ...cq,
+                uid: cq.id
+            }));
+
+        const fullEraPool = [...customList, ...baseList];
+        let unused = fullEraPool.filter(item => !state.usedQuestionIds.has(item.uid));
+
+        // Если вопросы в этом разделе закончились, проверяем всю колоду целиком
+        if (unused.length === 0) {
+            const allQuestions = [];
+            for (let e = 0; e <= 4; e++) {
+                (BASE_QUESTIONS_BANK[e] || []).forEach((q, idx) => allQuestions.push({ ...q, uid: `base_${e}_${idx}` }));
+            }
+            customQuestions.forEach(cq => allQuestions.push({ ...cq, uid: cq.id }));
+            unused = allQuestions.filter(item => !state.usedQuestionIds.has(item.uid));
+
+            // Если абсолютно все вопросы заданы — сбрасываем использованные
+            if (unused.length === 0) {
+                state.usedQuestionIds.clear();
+                unused = fullEraPool;
+            }
+        }
+
+        const chosen = unused[Math.floor(Math.random() * unused.length)];
+        state.usedQuestionIds.add(chosen.uid);
+        return chosen;
+    }
+
+    function openQuestionModal(player, eraId, cfg = { mode: "normal" }) {
+        state.phase = "modal";
+        const era = ERAS[eraId];
+        const qObj = drawQuestion(eraId);
+        player.totalAnswers++;
+
+        const modal = document.getElementById("questionModal");
+        const eraTag = document.getElementById("qModalEraTag");
+        eraTag.textContent = `Раздел ${era.roman}: ${era.title}`;
+        eraTag.style.backgroundColor = era.bgTint;
+        eraTag.style.color = era.color;
+
+        document.getElementById("qModalPlayerTag").textContent = `Отвечает: ${player.token} ${player.name}`;
+        document.getElementById("qModalText").textContent = qObj.q;
+
+        const feedbackEl = document.getElementById("qModalFeedback");
+        feedbackEl.classList.add("hidden");
+        const closeBtn = document.getElementById("btnCloseQuestion");
+        closeBtn.classList.add("hidden");
+
+        const optionsBox = document.getElementById("qModalOptions");
+        optionsBox.innerHTML = "";
+
+        let answered = false;
+        let isCorrect = false;
+        const letters = ["А", "Б", "В", "Г"];
+
+        qObj.options.forEach((optText, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "w-full min-h-[52px] text-left p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 hover:border-purple-600 hover:bg-purple-50/70 active:scale-[0.99] transition font-bold text-sm sm:text-base text-slate-800 flex items-center gap-3";
+            btn.innerHTML = `
+                <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 font-extrabold text-xs flex items-center justify-center shrink-0">
+                    ${letters[idx]}
+                </span>
+                <span class="leading-snug">${escapeHtml(optText)}</span>
+            `;
+
+            btn.addEventListener("click", function () {
+                if (answered) return;
+                answered = true;
+                isCorrect = (idx === qObj.correct);
+
+                optionsBox.querySelectorAll("button").forEach((b, bIdx) => {
+                    b.disabled = true;
+                    b.classList.remove("hover:border-purple-600", "hover:bg-purple-50/70");
+                    if (bIdx === qObj.correct) {
+                        b.classList.remove("border-slate-200");
+                        b.classList.add("border-emerald-600", "bg-emerald-50", "text-emerald-950");
+                    } else if (bIdx === idx && !isCorrect) {
+                        b.classList.remove("border-slate-200");
+                        b.classList.add("border-rose-600", "bg-rose-50", "text-rose-950");
+                    } else {
+                        b.classList.add("opacity-50");
+                    }
+                });
+
+                const fbTitle = document.getElementById("qModalFeedbackTitle");
+                const fbExp = document.getElementById("qModalFeedbackExp");
+                feedbackEl.classList.remove(
+                    "hidden",
+                    "bg-emerald-50", "border-emerald-300", "text-emerald-950",
+                    "bg-rose-50", "border-rose-300", "text-rose-950"
+                );
+
+                if (isCorrect) {
+                    sfx.good();
+                    player.correctAnswers++;
+                    if (cfg.mode === "defense") {
+                        player.score += 1;
+                        fbTitle.textContent = "🛡️ Верно! Вы удержали позицию и получили +1 очко знаний!";
+                        addLog(`🛡️ <strong>${escapeHtml(player.name)}</strong> отыгрался на вызове и остался на клетке №${BOARD_TILES[player.pos].num} (+1 очко).`);
+                    } else if (cfg.mode === "boost") {
+                        player.score += 2;
+                        fbTitle.textContent = `🚀 Отлично! +2 очка знаний и рывок на +${cfg.boostSteps} клетки вперёд!`;
+                        addLog(`🚀 <strong>${escapeHtml(player.name)}</strong> совершил прорыв на +${cfg.boostSteps} клетки (+2 очка)!`);
+                    } else if (cfg.mode === "bonus_question") {
+                        player.score += 3;
+                        fbTitle.textContent = "🌟 Блестяще! Вы заработали +3 бонусных очка знаний!";
+                        addLog(`🌟 <strong>${escapeHtml(player.name)}</strong> ответил на бонусный вопрос форума (+3 очка)!`);
+                    } else {
+                        player.score += 2;
+                        fbTitle.textContent = "✓ Верно! +2 очка знаний!";
+                        addLog(`✅ <strong>${escapeHtml(player.name)}</strong> верно ответил на испытание (+2 очка знаний).`);
+                    }
+                    feedbackEl.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-950");
+                } else {
+                    sfx.bad();
+                    state.mistakes.push({
+                        playerName: `${player.token} ${player.name}`,
+                        question: qObj.q,
+                        chosen: optText,
+                        correct: qObj.options[qObj.correct],
+                        exp: qObj.exp
+                    });
+
+                    if (cfg.mode === "defense") {
+                        fbTitle.textContent = "✕ Неверно. Откат на 2 клетки назад.";
+                        addLog(`❌ <strong>${escapeHtml(player.name)}</strong> не смог отыграться и отступил на 2 клетки.`);
+                    } else if (cfg.mode === "boost") {
+                        fbTitle.textContent = "✕ Неверно. Прорыв не состоялся, вы остаётесь на текущей клетке.";
+                        addLog(`❌ <strong>${escapeHtml(player.name)}</strong> ошибся на клетке прорыва и остался на месте.`);
+                    } else if (cfg.mode === "bonus_question") {
+                        fbTitle.textContent = "✕ Неверно. Бонусные очки не начислены.";
+                        addLog(`❌ <strong>${escapeHtml(player.name)}</strong> ошибся в бонусном вопросе форума.`);
+                    } else {
+                        fbTitle.textContent = "✕ Ошибка! Откат на 1 клетку назад.";
+                        addLog(`❌ <strong>${escapeHtml(player.name)}</strong> ошибся в испытании и отступил на 1 клетку.`);
+                    }
+                    feedbackEl.classList.add("bg-rose-50", "border-rose-300", "text-rose-950");
+                }
+
+                fbExp.textContent = qObj.exp;
+                updatePlayersStrip();
+                closeBtn.classList.remove("hidden");
+            });
+
+            optionsBox.appendChild(btn);
+        });
+
+        closeBtn.onclick = function () {
+            sfx.click();
+            modal.classList.add("hidden");
+
+            if (cfg.mode === "boost") {
+                if (isCorrect) {
+                    movePlayerSteps(player, cfg.boostSteps, () => {
+                        if (player.pos === BOARD_TILES.length - 1) {
+                            handleTileArrival(player);
+                        } else {
+                            endTurn();
+                        }
+                    });
+                } else {
+                    endTurn();
+                }
+            } else if (cfg.mode === "defense") {
+                if (isCorrect) {
+                    endTurn();
+                } else {
+                    movePlayerSteps(player, -2, () => endTurn());
+                }
+            } else if (cfg.mode === "bonus_question") {
+                endTurn();
+            } else {
+                if (isCorrect) {
+                    endTurn();
+                } else {
+                    movePlayerSteps(player, -1, () => endTurn());
+                }
+            }
+        };
+
+        modal.classList.remove("hidden");
+    }
+
+    /**
+     * ============================================================================
+     * 11. ПЕРЕДАЧА ХОДА И ФИНАЛЬНЫЙ ПОДИУМ С РАЗБОРОМ ОШИБОК
+     * ============================================================================
+     */
+    function endTurn() {
+        if (state.phase === "gameover") return;
+
+        state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+        if (state.currentPlayerIdx === 0) {
+            state.roundNumber++;
+        }
+
+        state.phase = "idle";
+        updatePlayersStrip();
+        updateTurnBanner();
+        renderBoardGrid();
+    }
+
+    function finishGame(finisher) {
+        state.phase = "gameover";
+        document.getElementById("btnRollDice").disabled = true;
+
+        // Сортируем участников: победитель (достигший 32-й клетки) на 1-м месте, остальные по очкам и клетке
+        const ranked = [...state.players].sort((a, b) => {
+            if (a.id === finisher.id) return -1;
+            if (b.id === finisher.id) return 1;
+            if (b.score !== a.score) return b.score - a.score;
+            return b.pos - a.pos;
+        });
+
+        const winner = ranked[0];
+        document.getElementById("victoryWinnerTitle").textContent = `1 место: ${winner.token} ${winner.name}!`;
+        document.getElementById("victorySubtitle").textContent =
+            `Первым достиг 32-й клетки «Суверенное будущее» (${winner.score} очк.)`;
+
+        const medals = ["🥇 1 место", "🥈 2 место", "🥉 3 место"];
+        const cardStyles = [
+            "border-amber-500 bg-amber-50/80 shadow-md",
+            "border-slate-400 bg-white",
+            "border-amber-800/40 bg-white"
+        ];
+
+        const podiumGrid = document.getElementById("victoryPodiumGrid");
+        podiumGrid.className = ranked.length === 2
+            ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-4 shrink-0"
+            : "grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-4 shrink-0";
+
+        podiumGrid.innerHTML = ranked.map((p, idx) => `
+            <div class="p-3.5 rounded-2xl border-2 ${cardStyles[idx]}">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">${medals[idx]}</div>
+                <div class="flex items-center gap-2 mb-2.5">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center text-base text-white shrink-0" style="background-color: ${p.color}">${p.token}</span>
+                    <div class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(p.name)}</div>
+                </div>
+                <div class="grid grid-cols-3 gap-1 text-center text-[11px] bg-slate-100 p-2 rounded-xl">
+                    <div>
+                        <div class="text-slate-500">Очки</div>
+                        <div class="font-extrabold text-sm text-amber-700">${p.score}</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-500">Клетка</div>
+                        <div class="font-extrabold text-sm text-slate-800">${BOARD_TILES[p.pos].num}/32</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-500">Верно</div>
+                        <div class="font-extrabold text-sm text-emerald-700">${p.correctAnswers}/${p.totalAnswers}</div>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+
+        const mistakesSection = document.getElementById("mistakesReviewSection");
+        const mistakesList = document.getElementById("mistakesList");
+        if (state.mistakes.length > 0) {
+            mistakesSection.classList.remove("hidden");
+            mistakesList.innerHTML = state.mistakes.map(m => `
+                <div class="p-2.5 rounded-xl bg-rose-50/90 border border-rose-200">
+                    <div class="font-bold text-slate-900">${escapeHtml(m.question)}</div>
+                    <div class="text-rose-700 mt-0.5">Ошибка (${escapeHtml(m.playerName)}): <s>${escapeHtml(m.chosen)}</s></div>
+                    <div class="text-emerald-800 font-bold">Правильный ответ: ${escapeHtml(m.correct)}</div>
+                    <div class="text-slate-600 mt-0.5">${escapeHtml(m.exp)}</div>
+                </div>
+            `).join("");
+        } else {
+            mistakesSection.classList.add("hidden");
+        }
+
+        document.getElementById("victoryModal").classList.remove("hidden");
+    }
+
+    /**
+     * ============================================================================
+     * 12. ПРИВЯЗКА ВСЕХ ОБРАБОТЧИКОВ КНОПОК + НАДЁЖНЫЕ FALLBACK-ФУНКЦИИ В WINDOW
+     * ============================================================================
+     */
+    function toggleSound() {
+        sfx.enabled = !sfx.enabled;
+        document.getElementById("soundIcon").textContent = sfx.enabled ? "🔊" : "🔇";
+        if (sfx.enabled) sfx.click();
+    }
+
+    function openSetupModal() {
+        sfx.click();
+        renderSetupMenu();
+        document.getElementById("setupModal").classList.remove("hidden");
+    }
+
+    // Резервные функции в window для гарантии срабатывания при любых условиях
+    window.setPlayerCountFallback = setPlayerCount;
+    window.startGameFallback = startNewGame;
+    window.openTeacherModalFallback = openTeacherModal;
+    window.closeTeacherModalFallback = closeTeacherModal;
+    window.openHandbookFallback = openHandbookModal;
+    window.closeHandbookFallback = closeHandbookModal;
+    window.openSetupModalFallback = openSetupModal;
+    window.toggleSoundFallback = toggleSound;
+    window.rollDiceFallback = rollDice;
+
+    // Основные обработчики через addEventListener
+    document.getElementById("btnSelect2Players").addEventListener("click", () => setPlayerCount(2));
+    document.getElementById("btnSelect3Players").addEventListener("click", () => setPlayerCount(3));
+    document.getElementById("btnStartBoardGame").addEventListener("click", startNewGame);
+
+    document.getElementById("btnOpenTeacherSetup").addEventListener("click", openTeacherModal);
+    document.getElementById("btnOpenTeacherHeader").addEventListener("click", openTeacherModal);
+    document.getElementById("btnCloseTeacherModal").addEventListener("click", closeTeacherModal);
+
+    document.getElementById("btnOpenHandbookSetup").addEventListener("click", openHandbookModal);
+    document.getElementById("btnOpenHandbookHeader").addEventListener("click", openHandbookModal);
+    document.getElementById("btnCloseHandbook").addEventListener("click", closeHandbookModal);
+
+    document.getElementById("btnNewGameHeader").addEventListener("click", openSetupModal);
+    document.getElementById("btnToggleSound").addEventListener("click", toggleSound);
+
+    document.getElementById("btnRollDice").addEventListener("click", rollDice);
+    document.getElementById("diceClickable").addEventListener("click", rollDice);
+
+    document.getElementById("btnPlayAgain").addEventListener("click", startNewGame);
+    document.getElementById("btnBackToSetup").addEventListener("click", function () {
+        document.getElementById("victoryModal").classList.add("hidden");
+        openSetupModal();
+    });
+
+    // Первичная отрисовка стартового меню и фонового поля
+    renderSetupMenu();
+    renderBoardGrid();
+});
+</script>
+</body>
+</html>
